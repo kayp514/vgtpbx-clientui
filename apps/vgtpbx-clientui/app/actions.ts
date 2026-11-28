@@ -2,10 +2,7 @@
 
 import prisma from "@vgtpbx/db";
 import { revalidatePath } from "next/cache";
-import type {
-  DomainUser,
-  VerifyResult,
-} from "@/lib/db/types";
+import type { DomainUser } from "@/lib/db/types";
 
 import {
   createNextSessionCookie,
@@ -55,22 +52,6 @@ export async function addExtension(formData: FormData) {
     console.error("Error adding extension:", error);
     return { success: false, error: "Failed to add extension" };
   }
-}
-
-// TODO(VGT-16): the member or guest access check on every request replaces
-// this lookup. It read the old auth tables, which no longer exist.
-export async function verifyAuthPbxUser(
-  _uid: string,
-  _tenantId: string,
-): Promise<VerifyResult> {
-  return {
-    success: false,
-    needsOnboarding: false,
-    error: {
-      message: "Sign-in verification is not available yet.",
-      code: 501,
-    },
-  };
 }
 
 interface OnboardingInput {
