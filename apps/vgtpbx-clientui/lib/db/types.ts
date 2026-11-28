@@ -291,38 +291,6 @@ export interface SignUpResultOld {
   }
 }
 
-export interface VerifyResult {
-  success: boolean;
-  needsOnboarding?: boolean;
-  slug?: string;
-  data?: {
-    auth: {
-      uid: string;
-      email: string;
-      displayName: string | null;
-      disabled: boolean;
-      tenantId: string;
-    };
-    pbx?: {
-      id: bigint;
-      username: string;
-      status: string;
-      disabled: boolean;
-      domainId?: string;
-    };
-    tenant: {
-      id: string;
-      name?: string;
-      disabled: boolean;
-    };
-  };
-  error?: {
-    message: string;
-    code?: number;
-  };
-}
-
-
 export interface User {
   uid: string
   name: string
