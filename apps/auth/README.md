@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Auth app (`auth`)
 
-## Getting Started
+The one sign-in for every organization. Customers' apps send signed-out users here, and this app sends them back after sign-in.
 
-First, run the development server:
+Install, Turborepo and repo conventions are in the [root README](../../README.md).
+
+## What it serves
+
+`auth.app.ternsecure.com`:
+
+| Path | Purpose |
+| --- | --- |
+| `/sign-in`, `/sign-up` | TernSecure `<SignIn>` and `<SignUp>` |
+| `/api/auth/*` | Creates and refreshes the server session cookie, and handles sign-out (clears the cookie, revokes refresh tokens) |
+| `/__/auth/*`, `/__/firebase/*` | Rewritten to the Firebase auth domain (see `next.config.ts`) |
+
+The session cookie must be set on `.app.ternsecure.com`, so every org host receives it. Today it is set on the auth app's own host only, because the SDK has no cookie `domain` option yet ([TAS-8](https://lifesprintcare.atlassian.net/browse/TAS-8)).
+
+## No database
+
+This app has no database access and must not depend on `@vgtpbx/db`. Every PBX check (does the org exist, is the user a member or guest) runs in the customer app. `next.config.ts` still lists `@vgtpbx/db` in `transpilePackages`, left over from the scaffold; it is not a dependency and can be removed.
+
+## Inputs
+
+The customer app's proxy sends users to `/sign-in` with two query parameters:
+
+| Parameter | Meaning | Rule |
+| --- | --- | --- |
+| `redirect_url` | The full URL to return to after sign-in | Only `https://*.app.ternsecure.com` may be accepted. Anything else is ignored. |
+| `org_id` | The Firebase tenant ID of the org, chosen by the customer app | A hint only: it picks which tenant to sign in against. The customer proxy always re-checks the cookie's tenant, so a tampered `org_id` gains nothing. |
+
+Neither rule is in place yet:
+
+- With `allowedRedirectOrigins` unset, the SDK allows every origin ([TAS-6](https://lifesprintcare.atlassian.net/browse/TAS-6)).
+- `org_id` is not read yet; the tenant is not chosen per request ([TAS-9](https://lifesprintcare.atlassian.net/browse/TAS-9)).
+
+## TernSecure SDK notes
+
+- `<SignIn>` and `<SignUp>` need `routing="path"` and `path="/sign-in"` (or `/sign-up`). With the default hash router they ignore `?redirect_url` ([VGT-52](https://lifesprintcare.atlassian.net/browse/VGT-52), [TAS-11](https://lifesprintcare.atlassian.net/browse/TAS-11)). `/sign-in` already uses path routing; `/sign-up` does not yet.
+- Open SDK gaps that block the full flow:
+  - [TAS-6](https://lifesprintcare.atlassian.net/browse/TAS-6): cross-origin redirect allow-list.
+  - [TAS-8](https://lifesprintcare.atlassian.net/browse/TAS-8): cookie domain.
+  - [TAS-9](https://lifesprintcare.atlassian.net/browse/TAS-9): per-request tenant.
+
+## Run
+
+From the repo root:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm --filter auth dev   # http://localhost:5001
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Environment
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Copy `.env.example` to `.env` in this folder and fill it in. Never commit `.env`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Group | Variables | Used for |
+| --- | --- | --- |
+| Firebase Admin | `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | Creating session cookies in `/api/auth` |
+| Firebase client | `NEXT_PUBLIC_FIREBASE_*` | Firebase web config for the sign-in UI. Must be the same Firebase project as the customer app. |
+| Sign-in URLs | `NEXT_PUBLIC_SIGN_IN_URL=/sign-in`, `NEXT_PUBLIC_SIGN_UP_URL=/sign-up` | This app's own pages |
+| Redirect overrides | `NEXT_PUBLIC_SIGN_IN_FORCE_REDIRECT_URL`, `NEXT_PUBLIC_SIGN_UP_FORCE_REDIRECT_URL` | Leave empty. A value overrides `redirect_url`. |
+| Root domain | `NEXT_PUBLIC_ROOT_DOMAIN` | The base host (`app.ternsecure.com` in production). Not read by code yet (VGT-20). |
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+No `DATABASE_URL`: this app must not have one.
