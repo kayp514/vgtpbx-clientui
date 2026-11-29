@@ -104,12 +104,14 @@ Any `<org>.app.localhost:3000` reaches the customer app. Chrome, Firefox, Safari
 
 ### One-time setup
 
-1. Install [mkcert](https://github.com/FiloSottile/mkcert), for example `sudo apt install mkcert libnss3-tools` or `brew install mkcert nss`.
-2. Trust its local CA. This asks for your password once:
+1. Install [mkcert](https://github.com/FiloSottile/mkcert), for example `sudo apt install mkcert libnss3-tools` or `brew install mkcert nss`. `mkcert -install` in the next step does **not** install mkcert; it needs the binary first. Check with `mkcert -version`.
+2. Trust its local CA. Run it as your own user, **not** with `sudo`. mkcert calls `sudo` itself where it needs to. With `sudo`, the CA is created under `/root`, so later certificates come from a different CA that your browser doesn't trust.
 
    ```bash
    mkcert -install
    ```
+
+   Install the CA on the machine that runs your **browser**. If you develop on a remote VM (VS Code Remote, SSH), run `mkcert -CAROOT` on the VM, copy `rootCA.pem` from that folder to your laptop, then run `CAROOT=<folder with rootCA.pem> mkcert -install` there. Never copy `rootCA-key.pem`.
 
 3. Create the wildcard certificate in `certs/` (git-ignored):
 
