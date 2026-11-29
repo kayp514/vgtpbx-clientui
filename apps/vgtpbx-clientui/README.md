@@ -45,7 +45,7 @@ Current state, still to change:
 From the repo root:
 
 ```bash
-pnpm --filter @vgtpbx/clientui dev   # http://localhost:3000
+pnpm --filter @vgtpbx/clientui dev   # https://<org>.app.localhost:3000
 ```
 
 Run the auth app as well (`pnpm --filter auth dev`, port 5001), or use `pnpm dev` to start both. For org subdomains in development, see the root README.
@@ -60,12 +60,12 @@ Copy `.env.example` to `.env` in this folder and fill it in. Never commit `.env`
 | Firebase Admin | `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | Verifying session cookies and Admin SDK calls on the server. |
 | Firebase client | `NEXT_PUBLIC_FIREBASE_*` | Firebase web config read by TernSecure. Must be the same Firebase project as the auth app. |
 | Sign-in URLs | `NEXT_PUBLIC_SIGN_IN_URL`, `NEXT_PUBLIC_SIGN_UP_URL` | Where the proxy sends signed-out users. In the target design, the auth app's `/sign-in`. |
-| Root domain | `NEXT_PUBLIC_ROOT_DOMAIN` | The base host (`app.ternsecure.com` in production). |
+| Root domain | `NEXT_PUBLIC_ROOT_DOMAIN`, `NEXT_PUBLIC_AUTH_PORT` | Base domain (`app.ternsecure.com`, or `app.localhost` in dev) and the auth app's dev port. `lib/hosts.ts` derives the auth app's origin from them for `TernSecureProvider`. |
 | Services | `NEXT_PUBLIC_API_URL`, `REALTIME_VGT_URL`, `PUBSUB_SWITCH_PROVISIONING_TOPIC` | API base URL, realtime switch service, and the Pub/Sub topic for provisioning. |
 
 Variables to watch:
 
 - `NEXT_PUBLIC_SIGN_IN_FORCE_REDIRECT_URL` and `NEXT_PUBLIC_SIGN_UP_FORCE_REDIRECT_URL` must stay **empty**. A value overrides `redirect_url`, and users would no longer return to the page they asked for.
 - `FIREBASE_PRIVATE_KEYY` (double Y) is read by nothing. It looks like a typo left over from editing the key; use `FIREBASE_PRIVATE_KEY`.
-- `NEXT_PUBLIC_ROOT_DOMAIN` is not read by any code yet (VGT-14, VGT-20).
+- `NEXT_PUBLIC_ROOT_DOMAIN` only sets the auth app origin so far. Resolving the org from the host is VGT-14.
 - `DATABASE_URL_local`, `DATABASE_URL_remote`, `POSTGRES_*`, `NEXT_PUBLIC_APP_ID` and `NEXT_PUBLIC_APP_KEY` are not read by this app's code. Keep them only if a script outside the app needs them.

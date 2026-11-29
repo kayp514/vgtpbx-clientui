@@ -41,12 +41,14 @@ Several steps are not built yet. Some wait on TernSecure SDK changes (redirect a
 - **pnpm 10.** `packageManager` pins `pnpm@10.10.0`. Run `corepack enable` to get the pinned version.
 - **PostgreSQL** for the PBX database.
 - **A Firebase project with Identity Platform** (multi-tenancy enabled) and a service account for the Admin SDK.
+- **[mkcert](https://github.com/FiloSottile/mkcert)** for the local HTTPS certificate (see [Local subdomains](#local-subdomains)).
 
 ## Install and run
 
 ```bash
 pnpm install
 pnpm db:generate   # generate the Prisma client into packages/db/generated
+pnpm dev:certs     # once: local HTTPS certificate (see "Local subdomains")
 pnpm dev           # start every app
 ```
 
@@ -61,8 +63,8 @@ pnpm dev           # start every app
 To run a single app, filter by package name:
 
 ```bash
-pnpm --filter @vgtpbx/clientui dev   # customer app, http://localhost:3000
-pnpm --filter auth dev               # auth app, http://localhost:5001
+pnpm --filter @vgtpbx/clientui dev   # customer app, https://<org>.app.localhost:3000
+pnpm --filter auth dev               # auth app, https://auth.app.localhost:5001
 ```
 
 ## Database
@@ -90,7 +92,71 @@ Each app's README lists its variables.
 
 ## Local subdomains
 
-In development the apps run on `localhost:3000` (customer) and `localhost:5001` (auth), and the org comes from the `/[slug]` path. Running them behind org subdomains with HTTPS, so the shared session cookie can be tested, is [VGT-20](https://lifesprintcare.atlassian.net/browse/VGT-20).
+The sign-in flow can't be tested on plain `localhost`: two apps run at once, and the session cookie has to be shared across subdomains. In development every host lives under `app.localhost`, the way production uses `app.ternsecure.com`:
+
+| Host | App |
+| --- | --- |
+| `https://auth.app.localhost:5001` | auth app |
+| `https://acme.app.localhost:3000` | customer app, org `acme` |
+| `https://globex.app.localhost:3000` | customer app, org `globex` |
+
+Any `<org>.app.localhost:3000` reaches the customer app. Chrome, Firefox, Safari and curl resolve every `*.localhost` name to `127.0.0.1`, so `/etc/hosts` needs no edits. Each app keeps its own port, because cookies ignore ports.
+
+### One-time setup
+
+1. Install [mkcert](https://github.com/FiloSottile/mkcert), for example `sudo apt install mkcert libnss3-tools` or `brew install mkcert nss`. `mkcert -install` in the next step does **not** install mkcert; it needs the binary first. Check with `mkcert -version`.
+2. Trust its local CA. Run it as your own user, **not** with `sudo`. mkcert calls `sudo` itself where it needs to. With `sudo`, the CA is created under `/root`, so later certificates come from a different CA that your browser doesn't trust.
+
+   ```bash
+   mkcert -install
+   ```
+
+   Install the CA on the machine that runs your **browser**. If you develop on a remote VM (VS Code Remote, SSH), run `mkcert -CAROOT` on the VM, copy `rootCA.pem` from that folder to your laptop, then run `CAROOT=<folder with rootCA.pem> mkcert -install` there. Never copy `rootCA-key.pem`.
+
+3. Create the wildcard certificate in `certs/` (git-ignored):
+
+   ```bash
+   pnpm dev:certs
+   ```
+
+   It covers `*.app.localhost`, `app.localhost`, `localhost`, `127.0.0.1` and `::1`. Both apps read it from `../../certs/`.
+4. In `apps/vgtpbx-clientui/.env` and `apps/auth/.env`, set:
+
+   ```bash
+   NEXT_PUBLIC_ROOT_DOMAIN=app.localhost
+   NEXT_PUBLIC_AUTH_PORT=5001
+   ```
+
+   In `apps/vgtpbx-clientui/.env`, also set:
+
+   ```bash
+   NEXT_PUBLIC_SIGN_IN_URL=https://auth.app.localhost:5001/sign-in
+   NEXT_PUBLIC_SIGN_UP_URL=https://auth.app.localhost:5001/sign-up
+   ```
+
+5. In the Firebase console, add `auth.app.localhost` under **Authentication → Settings → Authorized domains**. If the web API key has HTTP referrer restrictions, add `https://*.app.localhost:*/*` there too.
+
+### Run
+
+```bash
+pnpm dev   # or: pnpm turbo dev
+```
+
+Open `https://acme.app.localhost:3000`. Signed out, it redirects to `https://auth.app.localhost:5001/sign-in?redirect_url=https%3A%2F%2Facme.app.localhost%3A3000%2F`. Both dev servers serve HTTPS only, so `http://` URLs do not answer.
+
+### Base domain
+
+Both apps read the base domain from `NEXT_PUBLIC_ROOT_DOMAIN` through `lib/hosts.ts`. The two copies must stay in sync.
+
+- It defaults to `app.ternsecure.com`.
+- `AUTH_ORIGIN` (`https://auth.<root domain>[:NEXT_PUBLIC_AUTH_PORT]`) is the `apiUrl` passed to `TernSecureProvider` in both apps.
+- In production, set `NEXT_PUBLIC_ROOT_DOMAIN=app.ternsecure.com` and leave `NEXT_PUBLIC_AUTH_PORT` empty.
+
+### Known gaps
+
+- **The session cookie is not shared yet.** It must be set with `Domain=.app.localhost` (`.app.ternsecure.com` in production), but the TernSecure SDK has no cookie `domain` option ([TAS-8](https://lifesprintcare.atlassian.net/browse/TAS-8)). Until then, after signing in on `auth.app.localhost` the org host does not receive the cookie and sends you back to sign-in. `apps/auth/lib/auth.ts` marks where to set it (`TODO(TAS-8)`).
+- **Cross-origin calls to `/api/auth` will be refused.** The customer app's provider calls the auth app's API from another origin. The SDK's default CORS list is empty, and its preflight response joins the allowed origins into one header, which browsers reject when the list has more than one entry or a wildcard.
+- **Secure cookies.** The SDK sets `Secure` only when `NODE_ENV=production`. HTTPS in dev means `Secure` cookies are accepted when they are set.
 
 ## Turborepo
 

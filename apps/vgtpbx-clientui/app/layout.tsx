@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { TernSecureProvider } from "@tern-secure/nextjs";
+import { AUTH_ORIGIN } from "@/lib/hosts";
 import "./globals.css";
 
 const geistSans = localFont({
@@ -34,7 +35,7 @@ export default function RootLayout({
           appName="VogatPBX"
           ternUIUrl="https://cdn.jsdelivr.net/npm/@tern-secure/auth@1.1.0-canary.v20260103004539/dist/ternsecure.browser.js"
           persistence="browserCookie"
-          apiUrl='localhost:5001'
+          apiUrl={AUTH_ORIGIN}
           requiresVerification={false}
         >
           {children}
