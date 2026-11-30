@@ -47,7 +47,7 @@ Neither rule is in place yet:
 From the repo root:
 
 ```bash
-pnpm --filter auth dev   # http://localhost:5001
+pnpm --filter auth dev   # https://auth.app.localhost:5001
 ```
 
 ## Environment
@@ -60,6 +60,6 @@ Copy `.env.example` to `.env` in this folder and fill it in. Never commit `.env`
 | Firebase client | `NEXT_PUBLIC_FIREBASE_*` | Firebase web config for the sign-in UI. Must be the same Firebase project as the customer app. |
 | Sign-in URLs | `NEXT_PUBLIC_SIGN_IN_URL=/sign-in`, `NEXT_PUBLIC_SIGN_UP_URL=/sign-up` | This app's own pages |
 | Redirect overrides | `NEXT_PUBLIC_SIGN_IN_FORCE_REDIRECT_URL`, `NEXT_PUBLIC_SIGN_UP_FORCE_REDIRECT_URL` | Leave empty. A value overrides `redirect_url`. |
-| Root domain | `NEXT_PUBLIC_ROOT_DOMAIN` | The base host (`app.ternsecure.com` in production). Not read by code yet (VGT-20). |
+| Root domain | `NEXT_PUBLIC_ROOT_DOMAIN`, `NEXT_PUBLIC_AUTH_PORT` | Base domain (`app.ternsecure.com`, or `app.localhost` in dev) and this app's dev port. `lib/hosts.ts` builds the `apiUrl` and the future cookie domain (TAS-8) from them. |
 
 No `DATABASE_URL`: this app must not have one.
