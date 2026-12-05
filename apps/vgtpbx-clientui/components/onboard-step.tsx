@@ -2,6 +2,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Building2, Globe, Mail } from "lucide-react";
 import type { OnboardingData, CurrentUser } from "@/components/onboard";
+import { ROOT_DOMAIN } from "@/lib/hosts";
+import { labelProblem } from "@/lib/org-label";
 
 interface OnboardStepProps {
   step: number;
@@ -38,24 +40,28 @@ export function OnboardStep({
   }
 
   if (step === 2) {
+    const problem = data.domain ? labelProblem(data.domain) : null;
     return (
       <div className="space-y-4">
         <p className="text-sm text-muted-foreground">
-          Your PBX domain has been automatically generated based on your name.
+          Your web address has been generated from your name.
         </p>
 
         <div className="space-y-2">
-          <Label>PBX Domain</Label>
+          <Label>Web address</Label>
           <div className="flex items-center gap-2 p-3 rounded-lg bg-muted border">
             <Globe className="w-4 h-4 text-muted-foreground flex-shrink-0" />
             <span className="font-mono text-sm font-medium">
-              {data.domain || "your-domain"}.local.vgtpbx.com
+              {data.domain || "your-name"}.{ROOT_DOMAIN}
             </span>
           </div>
-          <p className="text-xs text-muted-foreground">
-            This subdomain is used for PBX routing. You&apos;ll access the
-            portal at <strong>vgtpbx.com</strong>.
-          </p>
+          {problem ? (
+            <p className="text-xs text-destructive">{problem}</p>
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              You&apos;ll sign in to your PBX at this address.
+            </p>
+          )}
         </div>
       </div>
     );
@@ -79,10 +85,10 @@ export function OnboardStep({
           <div className="flex justify-between items-center p-4">
             <div className="flex items-center gap-3">
               <Globe className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm text-muted-foreground">Domain</span>
+              <span className="text-sm text-muted-foreground">Web address</span>
             </div>
             <span className="font-mono text-sm font-medium">
-              {data.domain}.local.vgtpbx.com
+              {data.domain}.{ROOT_DOMAIN}
             </span>
           </div>
           <div className="flex justify-between items-center p-4">

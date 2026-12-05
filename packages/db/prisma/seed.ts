@@ -1,4 +1,5 @@
 import { PrismaClient } from '../generated/client'
+import { sipDomainFor } from '../src/sip-domain'
 import { DOMAIN_DEFAULTS } from '../../../apps/vgtpbx-clientui/lib/db/types'
 import {
   defaultAccessControlNodes,
@@ -24,12 +25,16 @@ async function seed() {
       })
     }
 
+    // Keyed on the web label (portalName), so running the seed again finds the
+    // same row. The SIP domain (name) is only written when the row is created
+    // and never recomputed (VGT-14).
     const defaultDomain = await prisma.pbx_domains.upsert({
-      where: { name: 'pbx.lifesprintcare.ca' },
+      where: { portalName: 'pbx' },
       update: {},
       create: {
         ...DOMAIN_DEFAULTS,
-        name: 'pbx.lifesprintcare.ca',
+        portalName: 'pbx',
+        name: sipDomainFor('pbx'),
         description: 'Default system domain',
         // Placeholder for the development database only. Real domains get
         // their Firebase tenant ID at onboarding (VGT-27).

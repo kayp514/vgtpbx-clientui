@@ -1,6 +1,8 @@
 "use server";
 
 import prisma from "@vgtpbx/db";
+import { sipDomainFor } from "@vgtpbx/db/sip-domain";
+import { labelProblem } from "@/lib/org-label";
 import { revalidatePath } from "next/cache";
 import type { DomainUser } from "@/lib/db/types";
 
@@ -84,12 +86,19 @@ interface OnboardingResult {
 export async function completeOnboarding(
   input: OnboardingInput,
 ): Promise<OnboardingResult> {
-  const domainName = `${input.domain}.internal.vgtpbx.com`;
+  // The label is the web host label (portalName) and the start of the SIP
+  // domain (name). See lib/org-label.ts and @vgtpbx/db/sip-domain (VGT-14).
+  const label = input.domain.trim().toLowerCase();
+  const problem = labelProblem(label);
+  if (problem) {
+    return { success: false, error: { message: problem, code: 400 } };
+  }
+  const sipDomain = sipDomainFor(label);
 
   try {
     const existingDomain = await prisma.pbx_domains.findFirst({
       where: {
-        OR: [{ name: domainName }, { portalName: input.domain }],
+        OR: [{ name: sipDomain }, { portalName: label }],
       },
     });
 
@@ -108,8 +117,8 @@ export async function completeOnboarding(
       const pbxDomain = await tx.pbx_domains.create({
         data: {
           id: crypto.randomUUID(),
-          name: domainName,
-          portalName: input.domain,
+          name: sipDomain,
+          portalName: label,
           disabled: false,
           updatedBy: "system",
           description: `PBX domain for ${input.companyName}`,
@@ -125,7 +134,8 @@ export async function completeOnboarding(
       await tx.subscription.create({
         data: {
           domainId: pbxDomain.id,
-          slug: input.domain,
+          // Reference only. Nothing routes on it (VGT-19).
+          slug: label,
           displayName: input.companyName,
           plan: "basic",
           maxUsers: 5,
@@ -158,7 +168,7 @@ export async function completeOnboarding(
     try {
       await publishSwitchProvisioning({
         domainId: result.pbxDomain.id,
-        slug: input.domain,
+        slug: label,
         tenantId: input.tenantId,
       });
       console.log(
@@ -176,7 +186,7 @@ export async function completeOnboarding(
 
     return {
       success: true,
-      slug: input.domain,
+      slug: label,
       data: {
         tenant: {
           id: input.tenantId,
