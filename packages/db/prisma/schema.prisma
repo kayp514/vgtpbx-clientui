@@ -1126,7 +1126,10 @@ model pbx_domain_settings {
 // - Each has its own dedicated FreeSWITCH container
 model pbx_domains {
   id           String    @id @db.Uuid
-  name         String    @unique @db.VarChar(128) // e.g., "acme.app.vgtpbx.com"
+  /// SIP domain (FreeSWITCH domain), for example "acme.app.ternsecure.com".
+  /// Used by the directory, dialplan contexts, presence and phone provisioning.
+  /// Written once at signup and never recomputed. Web routing never reads it (VGT-14).
+  name         String    @unique @db.VarChar(128)
   disabled     Boolean   @default(false)
   description  String?   @db.VarChar(128)
   created      DateTime? @db.Timestamptz(6)
@@ -1137,7 +1140,10 @@ model pbx_domains {
   switchStatus String    @default("pending") @db.VarChar(20)
   ipAddress    String?   @db.VarChar(45)
   menuId       String?   @db.Uuid
-  portalName   String?   @unique @db.VarChar(128)
+  /// Web label, for example "acme". The web host is <portalName>.<NEXT_PUBLIC_ROOT_DOMAIN>
+  /// (acme.app.localhost in development, acme.app.ternsecure.com in production).
+  /// The proxy routes on it. Holds only the label, never the root domain (VGT-14).
+  portalName   String    @unique @db.VarChar(128)
   firebaseTenantId String @unique @db.VarChar(128)
 
   // Relations
