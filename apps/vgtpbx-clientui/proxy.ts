@@ -1,4 +1,9 @@
+import { NextResponse } from 'next/server';
+import { notFound } from 'next/navigation';
 import { ternSecureProxy, createRouteMatcher } from '@tern-secure/nextjs/server';
+import { classifyHost } from '@/lib/org-label';
+import { ORG_HEADER, encodeOrg } from '@/lib/org-header';
+import { findOrgByPortalName } from '@/lib/db/org';
 
 const publicPaths = createRouteMatcher([
     "/sign-in",
@@ -9,6 +14,15 @@ const publicPaths = createRouteMatcher([
     "/__/firebase/(.*)",
 ]);
 
+// Called by machines, not on an organization host, so the host is never
+// resolved as an organization. The FreeSWITCH routes find the organization by
+// the SIP domain (pbx_domains.name) themselves.
+const machinePaths = createRouteMatcher([
+    "/api/v1/xmlhandler(.*)",
+    "/api/v1/httpapihandler(.*)",
+    "/api/v1/domains/(.*)",
+]);
+
 export const config = {
     matcher: [
         "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
@@ -17,11 +31,33 @@ export const config = {
 };
 
 export default ternSecureProxy(async (auth, request) => {
+    // Never pass on an organization header sent by the client.
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.delete(ORG_HEADER);
+
+    // Resolve the organization from the host (VGT-14): `<portalName>.<ROOT_DOMAIN>`.
+    // The bare root domain and the auth host are never an organization.
+    if (!machinePaths(request)) {
+        const host = classifyHost(request.headers.get('host'));
+        if (host.kind === 'unknown') {
+            notFound();
+        }
+        if (host.kind === 'org') {
+            const org = await findOrgByPortalName(host.label);
+            if (!org || org.disabled) {
+                notFound();
+            }
+            requestHeaders.set(ORG_HEADER, encodeOrg(org));
+        }
+    }
+
     if (!publicPaths(request)) {
         await auth.protect((require) => {
             return require({ admin: true });
         });
     }
+
+    return NextResponse.next({ request: { headers: requestHeaders } });
 }, {
     session: { maxAge: '90 minutes' }
 });
