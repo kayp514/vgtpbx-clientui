@@ -6,7 +6,7 @@ Install, Turborepo and repo conventions are in the [root README](../../README.md
 
 ## What it serves
 
-- **`<org>.app.ternsecure.com`**, one organization per host. Until VGT-14 and VGT-19 land, the org still comes from the `/[slug]` path segment, not from the host.
+- **`<org>.app.ternsecure.com`**, one organization per host. `proxy.ts` takes the label in front of `NEXT_PUBLIC_ROOT_DOMAIN`, looks it up as `pbx_domains.portalName` and passes the row to server code (`getCurrentOrg()` in `lib/org.ts`). An unknown or disabled label shows the not-found page (VGT-14). Until VGT-19 lands, pages still also carry the `/[slug]` path segment.
 - **FreeSWITCH config routes** `/api/v1/xmlhandler` and `/api/v1/httpapihandler`. The switch calls them, browsers don't. They must stay outside the user session check.
 
 ## Auth
@@ -37,7 +37,7 @@ Current state, still to change:
 | `components/` | UI components; `components/ui` is shadcn/ui. |
 | `ctx/`, `hooks/` | React context providers and hooks. |
 | `lib/db/` | Queries and types on top of `@vgtpbx/db`. |
-| `proxy.ts` | Next.js proxy (formerly middleware): session check before every matched request. |
+| `proxy.ts` | Next.js proxy (formerly middleware): resolves the org from the host, then the session check, before every matched request. |
 | `instrumentation*.ts`, `sentry.*.config.ts` | TernSecure instrumentation and Sentry. |
 
 ## Run
@@ -60,12 +60,13 @@ Copy `.env.example` to `.env` in this folder and fill it in. Never commit `.env`
 | Firebase Admin | `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | Verifying session cookies and Admin SDK calls on the server. |
 | Firebase client | `NEXT_PUBLIC_FIREBASE_*` | Firebase web config read by TernSecure. Must be the same Firebase project as the auth app. |
 | Sign-in URLs | `NEXT_PUBLIC_SIGN_IN_URL`, `NEXT_PUBLIC_SIGN_UP_URL` | Where the proxy sends signed-out users. In the target design, the auth app's `/sign-in`. |
-| Root domain | `NEXT_PUBLIC_ROOT_DOMAIN`, `NEXT_PUBLIC_AUTH_PORT` | Base domain (`app.ternsecure.com`, or `app.localhost` in dev) and the auth app's dev port. `lib/hosts.ts` derives the auth app's origin from them for `TernSecureProvider`. |
+| Root domain | `NEXT_PUBLIC_ROOT_DOMAIN`, `NEXT_PUBLIC_AUTH_PORT` | Base domain (`app.ternsecure.com`, or `app.localhost` in dev) and the auth app's dev port. The proxy resolves the org from `<portalName>.<root domain>`; `lib/hosts.ts` also derives the auth app's origin from them for `TernSecureProvider`. |
 | Services | `NEXT_PUBLIC_API_URL`, `REALTIME_VGT_URL`, `PUBSUB_SWITCH_PROVISIONING_TOPIC` | API base URL, realtime switch service, and the Pub/Sub topic for provisioning. |
+| SIP domain | `SIP_DOMAIN_SUFFIX` | Suffix of the SIP domain written at signup (`pbx_domains.name`). Optional; defaults to `app.ternsecure.com`. |
 
 Variables to watch:
 
 - `NEXT_PUBLIC_SIGN_IN_FORCE_REDIRECT_URL` and `NEXT_PUBLIC_SIGN_UP_FORCE_REDIRECT_URL` must stay **empty**. A value overrides `redirect_url`, and users would no longer return to the page they asked for.
 - `FIREBASE_PRIVATE_KEYY` (double Y) is read by nothing. It looks like a typo left over from editing the key; use `FIREBASE_PRIVATE_KEY`.
-- `NEXT_PUBLIC_ROOT_DOMAIN` only sets the auth app origin so far. Resolving the org from the host is VGT-14.
+- `pbx_domains.name` is the SIP domain, not the web host. New ones are `<label>.<SIP_DOMAIN_SUFFIX>` (default `app.ternsecure.com`) in every environment, so a development org `acme.app.localhost` has the SIP domain `acme.app.ternsecure.com`.
 - `DATABASE_URL_local`, `DATABASE_URL_remote`, `POSTGRES_*`, `NEXT_PUBLIC_APP_ID` and `NEXT_PUBLIC_APP_KEY` are not read by this app's code. Keep them only if a script outside the app needs them.
