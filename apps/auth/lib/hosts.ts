@@ -14,6 +14,6 @@ export const AUTH_ORIGIN = `https://auth.${ROOT_DOMAIN}${AUTH_PORT ? `:${AUTH_PO
 
 /**
  * Domain the session cookie must be set on so every org host receives it.
- * Not applied yet: the TernSecure SDK has no cookie `domain` option (TAS-8).
+ * Passed as `cookies.domain` in lib/auth.ts (supported since TernSecure canary v20261205173042, TAS-8).
  */
 export const SESSION_COOKIE_DOMAIN = `.${ROOT_DOMAIN}`;
