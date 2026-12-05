@@ -1,10 +1,11 @@
 import type { ApiHandlerOptions } from '@tern-secure/nextjs/admin';
+import { SESSION_COOKIE_DOMAIN } from '@/lib/hosts';
 
-// TODO(TAS-8): set `domain: SESSION_COOKIE_DOMAIN` (from "@/lib/hosts") on the
-// session cookie once the SDK supports it. Until then the cookie stays on the
-// auth host and org hosts do not receive it.
+// The session cookie is set on the base domain (for example `.app.ternsecure.com`)
+// so every org host receives it, not only the auth host (TAS-8, VGT-60).
 const authHandlerOptions: ApiHandlerOptions = {
   cookies: {
+    domain: SESSION_COOKIE_DOMAIN,
     httpOnly: true,
     sameSite: 'strict',
     //maxAge: 5 * 60, // five minutes
