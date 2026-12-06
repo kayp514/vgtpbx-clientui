@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { notFound } from 'next/navigation';
 import { ternSecureProxy, createRouteMatcher } from '@tern-secure/nextjs/server';
+import { authCookies } from '@/lib/auth';
 import { classifyHost } from '@/lib/org-label';
 import { ORG_HEADER, encodeOrg } from '@/lib/org-header';
 import { findOrgByPortalName } from '@/lib/db/org';
@@ -60,5 +61,6 @@ export default ternSecureProxy(async (auth, request) => {
 
     return NextResponse.next({ request: { headers: requestHeaders } });
 }, {
-    session: { maxAge: '90 minutes' }
+    session: { maxAge: '90 minutes' },
+    cookies: authCookies,
 });
