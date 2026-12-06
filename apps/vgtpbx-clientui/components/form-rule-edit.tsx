@@ -10,9 +10,15 @@ import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast } from "sonner"
 import { Plus, Save, Trash2 } from "lucide-react"
-import type { InboundRule } from "@/lib/mock-type"
+import type { InboundRule, NormalizationRule } from "@/lib/mock-type"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
+
+/** A rule being edited, with the pattern and replacement presets chosen in the form. */
+type EditableNormalizationRule = NormalizationRule & {
+  patternType?: string
+  replacementType?: string
+}
 
 interface EditRuleFormProps {
   rule: InboundRule
@@ -32,7 +38,7 @@ export function EditRuleForm({ rule }: EditRuleFormProps) {
   const [priority, setPriority] = useState(rule.priority || 100)
   const [destinationType, setDestinationType] = useState(rule.destinationType || "")
   const [destination, setDestination] = useState(rule.destination || "")
-  const [normalizationRules, setNormalizationRules] = useState(rule.normalizationRules || [])
+  const [normalizationRules, setNormalizationRules] = useState<EditableNormalizationRule[]>(rule.normalizationRules || [])
 
   const handleSaveBasicSettings = async () => {
     if (!name) {
@@ -85,10 +91,10 @@ export function EditRuleForm({ rule }: EditRuleFormProps) {
   }
 
   const addNormalizationRule = () => {
-    setNormalizationRules([...normalizationRules, { pattern: "", replacement: "", description: "" }])
+    setNormalizationRules([...normalizationRules, { id: crypto.randomUUID(), pattern: "", replacement: "", description: "" }])
   }
 
-  const updateNormalizationRule = (index, field, value) => {
+  const updateNormalizationRule = (index: number, field: keyof EditableNormalizationRule, value: string) => {
     const updatedRules = [...normalizationRules]
     updatedRules[index] = {
       ...updatedRules[index],
@@ -97,13 +103,13 @@ export function EditRuleForm({ rule }: EditRuleFormProps) {
     setNormalizationRules(updatedRules)
   }
 
-  const removeNormalizationRule = (index) => {
+  const removeNormalizationRule = (index: number) => {
     const updatedRules = [...normalizationRules]
     updatedRules.splice(index, 1)
     setNormalizationRules(updatedRules)
   }
 
-  const handlePatternTypeChange = (index, value) => {
+  const handlePatternTypeChange = (index: number, value: string) => {
     let pattern = ""
 
     switch (value) {
@@ -125,7 +131,7 @@ export function EditRuleForm({ rule }: EditRuleFormProps) {
     updateNormalizationRule(index, "patternType", value)
   }
 
-  const handleReplacementTypeChange = (index, value) => {
+  const handleReplacementTypeChange = (index: number, value: string) => {
     let replacement = ""
 
     switch (value) {
@@ -251,7 +257,7 @@ export function EditRuleForm({ rule }: EditRuleFormProps) {
                   <label htmlFor="destinationType" className="text-sm font-medium">
                     Destination Type
                   </label>
-                  <Select value={destinationType} onValueChange={setDestinationType}>
+                  <Select value={destinationType} onValueChange={(value) => setDestinationType(value as typeof destinationType)}>
                     <SelectTrigger>
                       <SelectValue placeholder="Select destination type" />
                     </SelectTrigger>

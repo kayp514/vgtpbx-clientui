@@ -600,9 +600,11 @@ export interface DomainOld {
 
 
 export interface DomainCreateInput {
+  /** SIP domain (VGT-14). */
   name: string;
-  tenantId: string;
-  portalName?: string;
+  /** Web label (VGT-14). */
+  portalName: string;
+  firebaseTenantId: string;
   homeSwitch?: string;
   description?: string;
   menuId?: string;

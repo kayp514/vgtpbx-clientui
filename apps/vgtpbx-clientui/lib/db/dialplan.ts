@@ -1,14 +1,65 @@
 import { create } from 'xmlbuilder2'
 import prisma from '@vgtpbx/db'
-import type { Prisma } from '@vgtpbx/db/types'
-import {
-  Dialplans,
-  DialplanDetails,
-  DialplanDefaults,
-  DialplanDefaultXmlDisplay,
-  DialplanXmlDisplay
-} from '@/lib/db/types'
+import type { Prisma, pbx_dialplan_defaults } from '@vgtpbx/db/types'
 import { DatabaseError } from '@/lib/errors'
+
+// Columns returned by the dialplan lists. The display types below are derived
+// from them, so they always match the queries.
+const domainDialplanSelect = {
+  id: true,
+  context: true,
+  name: true,
+  number: true,
+  sequence: true,
+  xml: true,
+  enabled: true,
+  pbx_dialplan_details: {
+    where: { enabled: 'true' },
+    select: {
+      tag: true,
+      type: true,
+      data: true,
+      inline: true,
+      dp_break: true,
+      group: true,
+      sequence: true,
+      enabled: true
+    },
+    orderBy: [
+      { group: 'asc' },
+      { sequence: 'asc' }
+    ]
+  }
+} satisfies Prisma.pbx_dialplansSelect;
+
+const defaultDialplanSelect = {
+  id: true,
+  context: true,
+  name: true,
+  number: true,
+  sequence: true,
+  xml: true,
+  dp_enabled: true
+} satisfies Prisma.pbx_dialplan_defaultsSelect;
+
+/** An organization's dialplan in a list, with its enabled details. */
+export type DialplanXmlDisplay = Prisma.pbx_dialplansGetPayload<{ select: typeof domainDialplanSelect }> & {
+  source: 'domain';
+  details: Prisma.pbx_dialplansGetPayload<{ select: typeof domainDialplanSelect }>['pbx_dialplan_details'];
+};
+
+/** A default (global/public) dialplan in a list. */
+export type DialplanDefaultXmlDisplay = Prisma.pbx_dialplan_defaultsGetPayload<{ select: typeof defaultDialplanSelect }> & {
+  source: 'default';
+};
+
+/** An organization's dialplan with its enabled details and its domain. */
+export type Dialplans = Prisma.pbx_dialplansGetPayload<{
+  include: { pbx_dialplan_details: true; pbx_domains: true }
+}>;
+
+/** A default (global/public) dialplan. */
+export type DialplanDefaults = pbx_dialplan_defaults;
 
 interface GetDialplansOptions {
   /** pbx_domains.id of the organization resolved by the proxy (requireCurrentOrg). */
@@ -447,32 +498,7 @@ export async function getDomainDialplans({
     const [dialplans, total] = await Promise.all([
       prisma.pbx_dialplans.findMany({
         where,
-        select: {
-          id: true,
-          context: true,
-          name: true,
-          number: true,
-          sequence: true,
-          xml: true,
-          enabled: true,
-          pbx_dialplan_details: {
-            where: { enabled: 'true' },
-            select: {
-              tag: true,
-              type: true,
-              data: true,
-              inline: true,
-              dp_break: true,
-              group: true,
-              sequence: true,
-              enabled: true
-            },
-            orderBy: [
-              { group: 'asc' },
-              { sequence: 'asc' }
-            ]
-          }
-        },
+        select: domainDialplanSelect,
         orderBy: [
           { sequence: 'asc' },
           { name: 'asc' }
@@ -525,15 +551,7 @@ export async function getDefaultDialplans({
     const [dialplans, total] = await Promise.all([
       prisma.pbx_dialplan_defaults.findMany({
         where,
-        select: {
-          id: true,
-          context: true,
-          name: true,
-          number: true,
-          sequence: true,
-          xml: true,
-          dp_enabled: true
-        },
+        select: defaultDialplanSelect,
         orderBy: [
           { sequence: 'asc' },
           { name: 'asc' }

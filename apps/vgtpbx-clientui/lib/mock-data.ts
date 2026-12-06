@@ -619,7 +619,7 @@ export function flattenNavigation(
 
 // Generate mock portal access data based on the navigation configuration
 function generateMockPortalAccess(): PortalAccess[] {
-  const flatNav = flattenNavigation(navigation)
+  const flatNav = flattenNavigation(getNavigation())
 
   return flatNav
     .filter((nav) => nav.item.href) // Only include items with href
