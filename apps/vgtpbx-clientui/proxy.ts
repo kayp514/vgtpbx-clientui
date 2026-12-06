@@ -2,9 +2,8 @@ import { NextResponse } from 'next/server';
 import { notFound } from 'next/navigation';
 import { ternSecureProxy, createRouteMatcher } from '@tern-secure/nextjs/server';
 import { authCookies } from '@/lib/auth';
-import { classifyHost } from '@/lib/org-label';
 import { ORG_HEADER, encodeOrg } from '@/lib/org-header';
-import { findOrgByPortalName } from '@/lib/db/org';
+import { getOrgByHost } from '@/lib/org-host';
 
 const publicPaths = createRouteMatcher([
     "/sign-in",
@@ -40,12 +39,11 @@ export default ternSecureProxy(async (auth, request) => {
     // Resolve the organization from the host (VGT-14): `<portalName>.<ROOT_DOMAIN>`.
     // The bare root domain and the auth host are never an organization.
     if (!skipOrgResolution(request)) {
-        const host = classifyHost(request.headers.get('host'));
+        const { host, org } = await getOrgByHost(request);
         if (host.kind === 'unknown') {
             notFound();
         }
         if (host.kind === 'org') {
-            const org = await findOrgByPortalName(host.label);
             if (!org || org.disabled) {
                 notFound();
             }
@@ -67,7 +65,22 @@ export default ternSecureProxy(async (auth, request) => {
     }
 
     return NextResponse.next({ request: { headers: requestHeaders } });
-}, {
-    session: { maxAge: '90 minutes' },
-    cookies: authCookies,
+}, async (request) => {
+    // Per-request options (TAS-9, VGT-70). On an organization host the proxy
+    // returns that organization's Firebase tenant. The SDK forwards it to the
+    // app on its own internal header (always overwritten, so a value sent by the
+    // browser is dropped) and the root TernSecureProvider signs in against it.
+    // The SDK does not check the token tenant on the server yet (TAS-16).
+    let tenantId: string | undefined;
+    if (!skipOrgResolution(request)) {
+        const { org } = await getOrgByHost(request);
+        if (org && !org.disabled) {
+            tenantId = org.firebaseTenantId;
+        }
+    }
+    return {
+        session: { maxAge: '90 minutes' },
+        cookies: authCookies,
+        tenantId,
+    };
 });
