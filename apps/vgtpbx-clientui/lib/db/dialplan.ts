@@ -6,13 +6,13 @@ import {
   DialplanDetails,
   DialplanDefaults,
   DialplanDefaultXmlDisplay,
-  DialplanXmlDisplay,
-  DatabaseError
+  DialplanXmlDisplay
 } from '@/lib/db/types'
-import { verifyAuthUser } from './q'
+import { DatabaseError } from '@/lib/errors'
 
 interface GetDialplansOptions {
-  uid: string;
+  /** pbx_domains.id of the organization resolved by the proxy (requireCurrentOrg). */
+  domainId: string;
   skip?: number;
   take?: number;
   searchTerm?: string;
@@ -156,13 +156,17 @@ export async function getDialplanByContext(
   try {
     const domainToCheck = sipFromHost || callerContext;
     console.log(`Domain to check: ${domainToCheck}`);
-    const domainMapping = await prisma.domain_mapping.findFirst({
-      where: { fullDomain: domainToCheck },
-      select: { fullDomainUid: true }
-    });
+    // FreeSWITCH finds the organization by its SIP domain, pbx_domains.name
+    // (VGT-14, VGT-67).
+    const pbxDomain = domainToCheck
+      ? await prisma.pbx_domains.findUnique({
+          where: { name: domainToCheck },
+          select: { id: true }
+        })
+      : null;
 
-    // If domain mapping doesn't exist, we might still need global/public dialplans
-    const domainId = domainMapping?.fullDomainUid;
+    // If the domain doesn't exist, we might still need global/public dialplans
+    const domainId = pbxDomain?.id;
 
     // Fetch Global/Public Dialplans from pbx_dialplan_defaults (shared table)
     {/*    const defaultDialplans = await prisma.pbx_dialplan_defaults.findMany({
@@ -415,10 +419,10 @@ export async function getSystemVariables() {
 
 
 /**
- * Get all domain-specific dialplans for a tenant
+ * Get all domain-specific dialplans of an organization
  */
 export async function getDomainDialplans({
-  uid,
+  domainId,
   skip = 0,
   take = 50,
   searchTerm
@@ -427,22 +431,9 @@ export async function getDomainDialplans({
   total: number;
 }> {
   try {
-    const userMapping = await verifyAuthUser(uid);
-    if (!userMapping.exists || !userMapping.mapping || !userMapping.tenant) {
-      throw new Error('User mapping not found');
-    }
-
-    const domainMapping = await prisma.domain_mapping.findFirst({
-      where: { tenantId: userMapping.tenant.id }
-    });
-
-    if (!domainMapping) {
-      throw new Error('Domain mapping not found for tenant');
-    }
-
     const where: Prisma.pbx_dialplansWhereInput = {
       AND: [
-        { domain_id_id: domainMapping.fullDomainUid },
+        { domain_id_id: domainId },
         searchTerm ? {
           OR: [
             { name: { contains: searchTerm, mode: 'insensitive' } },
@@ -622,7 +613,7 @@ export async function getDefaultDialplanById(
  * Get combined dialplans (both domain-specific and defaults) for a tenant
  */
 export async function getAllDialplans({
-  uid,
+  domainId,
   skip = 0,
   take = 50,
   searchTerm
@@ -633,7 +624,7 @@ export async function getAllDialplans({
 }> {
   try {
     const [domainResults, defaultResults] = await Promise.all([
-      getDomainDialplans({ uid, skip, take, searchTerm }),
+      getDomainDialplans({ domainId, skip, take, searchTerm }),
       getDefaultDialplans({ skip, take, searchTerm })
     ]);
 
