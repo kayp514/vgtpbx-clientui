@@ -170,6 +170,14 @@ No longer gaps: the session cookie is shared on `.app.localhost` (`.app.ternsecu
 - `db:generate` is cached on `prisma/schema.prisma` and `prisma.config.ts`.
 - `dev` is persistent and never cached.
 
+### Environment variables in Turborepo
+
+Turborepo runs tasks in strict environment mode: a task only sees the variables declared in `turbo.json`. `NEXT_PUBLIC_*` variables are included automatically for the Next.js apps.
+
+- Server variables (database, Firebase Admin, TernSecure, services, Sentry) are listed in `globalPassThroughEnv`. They reach every task, including the Vercel build, but do not change the cache key.
+- When code starts reading a new server variable, add it there. Otherwise it is empty in builds run through Turborepo, and Vercel warns that it is "missing from turbo.json".
+- `prisma generate` (`db:generate`) does not need `DATABASE_URL`. Only `db:migrate` and `db:seed` connect to the database (VGT-66).
+
 ## Planned, not created yet
 
 No empty packages are created for these:
