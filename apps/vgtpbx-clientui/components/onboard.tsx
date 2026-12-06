@@ -15,7 +15,6 @@ import { cn } from "@/lib/utils";
 import { Loader2, Check, ArrowRight, ArrowLeft, Phone } from "lucide-react";
 import { OnboardStep } from "@/components/onboard-step";
 import { labelProblem } from "@/lib/org-label";
-import { orgOrigin } from "@/lib/hosts";
 
 export interface OnboardingData {
   accountName: string;
@@ -96,17 +95,15 @@ export function Onboarding({ currentUser }: OnboardingProps) {
       });
 
       if (result.success) {
-        // Land on the new organization's own host (VGT-19). Only the label the
-        // server validated and stored is used, never the form value, so the
-        // redirect can only go to <label>.<root domain>.
-        const portalName = result.portalName;
-        if (!portalName || labelProblem(portalName)) {
+        // Land on the new organization's own host (VGT-19). The server builds
+        // the URL from the label it validated and stored.
+        if (!result.redirectUrl) {
           setError(
             "Setup finished, but your address could not be opened. Please sign in again."
           );
           return;
         }
-        window.location.assign(`${orgOrigin(portalName, window.location.port)}/`);
+        window.location.assign(result.redirectUrl);
       } else {
         setError(result.error?.message || "Failed to complete setup");
       }
