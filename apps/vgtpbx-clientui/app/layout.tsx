@@ -33,7 +33,7 @@ export default function RootLayout({
       >
         <TernSecureProvider
           appName="VogatPBX"
-          ternUIUrl="https://cdn.jsdelivr.net/npm/@tern-secure/auth@1.1.0-canary.v20261205194300/dist/ternsecure.browser.js"
+          ternUIUrl="https://cdn.jsdelivr.net/npm/@tern-secure/auth@1.1.0-canary.v20261206204143/dist/ternsecure.browser.js"
           persistence="browserCookie"
           apiUrl={AUTH_ORIGIN}
           requiresVerification={false}
