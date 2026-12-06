@@ -14,10 +14,11 @@ const publicPaths = createRouteMatcher([
     "/__/firebase/(.*)",
 ]);
 
-// Called by machines, not on an organization host, so the host is never
-// resolved as an organization. The FreeSWITCH routes find the organization by
-// the SIP domain (pbx_domains.name) themselves.
-const machinePaths = createRouteMatcher([
+// Skips only the host → organization lookup, not auth.protect. Machines
+// (FreeSWITCH, Cloud Run) call these on an IP or internal host, which is not
+// <label>.<root domain>. The FreeSWITCH routes find the organization by the SIP
+// domain (pbx_domains.name) themselves.
+const skipOrgResolution = createRouteMatcher([
     "/api/v1/xmlhandler(.*)",
     "/api/v1/httpapihandler(.*)",
     "/api/v1/domains/(.*)",
@@ -37,7 +38,7 @@ export default ternSecureProxy(async (auth, request) => {
 
     // Resolve the organization from the host (VGT-14): `<portalName>.<ROOT_DOMAIN>`.
     // The bare root domain and the auth host are never an organization.
-    if (!machinePaths(request)) {
+    if (!skipOrgResolution(request)) {
         const host = classifyHost(request.headers.get('host'));
         if (host.kind === 'unknown') {
             notFound();
