@@ -9,6 +9,9 @@ export default async function UsersPage() {
   const { userId, redirectToSignIn, require } = await auth();
 
   if ((require({ admin: true }), !userId)) {
+    // Fallback only: the proxy already redirects signed-out requests with the
+    // org's sign-in URL (`org_id`, VGT-56). `auth().redirectToSignIn()` uses the
+    // static NEXT_PUBLIC_SIGN_IN_URL and drops `org_id` (spike section 6.7).
     return redirectToSignIn();
   }
 

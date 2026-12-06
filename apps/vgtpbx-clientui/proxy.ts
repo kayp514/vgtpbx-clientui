@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { notFound } from 'next/navigation';
 import { ternSecureProxy, createRouteMatcher } from '@tern-secure/nextjs/server';
 import { authCookies } from '@/lib/auth';
+import { AUTH_ORIGIN } from '@/lib/hosts';
 import { ORG_HEADER, encodeOrg } from '@/lib/org-header';
 import { getOrgByHost } from '@/lib/org-host';
 
@@ -66,21 +67,38 @@ export default ternSecureProxy(async (auth, request) => {
 
     return NextResponse.next({ request: { headers: requestHeaders } });
 }, async (request) => {
-    // Per-request options (TAS-9, VGT-70). On an organization host the proxy
-    // returns that organization's Firebase tenant. The SDK forwards it to the
-    // app on its own internal header (always overwritten, so a value sent by the
-    // browser is dropped) and the root TernSecureProvider signs in against it.
+    // Per-request options (TAS-9, VGT-70, VGT-56). On an organization host:
+    // - `tenantId`: the SDK forwards it on its own internal header (always
+    //   overwritten, so a value sent by the browser is dropped).
+    // - `signInUrl` with `org_id`: sign-in happens on the auth app, which has no
+    //   database. Its provider reads `org_id` (`tenantIdParam`) and signs in
+    //   against that tenant. The SDK appends `redirect_url`. `org_id` is only a
+    //   hint: Firebase checks that the user exists in that tenant.
     // The SDK does not check the token tenant on the server yet (TAS-16).
-    let tenantId: string | undefined;
-    if (!skipOrgResolution(request)) {
-        const { org } = await getOrgByHost(request);
-        if (org && !org.disabled) {
-            tenantId = org.firebaseTenantId;
-        }
-    }
-    return {
+    const options = {
         session: { maxAge: '90 minutes' },
         cookies: authCookies,
-        tenantId,
+    } as const;
+    if (skipOrgResolution(request)) {
+        return options;
+    }
+    const { org } = await getOrgByHost(request);
+    if (!org || org.disabled) {
+        // Leave the keys out, not `undefined`: the SDK spreads these options
+        // over its defaults, so `signInUrl: undefined` would erase
+        // NEXT_PUBLIC_SIGN_IN_URL.
+        return options;
+    }
+    return {
+        ...options,
+        tenantId: org.firebaseTenantId,
+        signInUrl: orgSignInUrl(org.firebaseTenantId),
     };
 });
+
+/** The auth app's sign-in URL with the organization's tenant as `org_id` (VGT-56). */
+function orgSignInUrl(firebaseTenantId: string): string {
+    const url = new URL(process.env.NEXT_PUBLIC_SIGN_IN_URL || `${AUTH_ORIGIN}/sign-in`);
+    url.searchParams.set('org_id', firebaseTenantId);
+    return url.toString();
+}
