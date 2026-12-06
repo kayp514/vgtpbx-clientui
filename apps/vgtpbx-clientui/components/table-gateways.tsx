@@ -130,7 +130,7 @@ export function GatewaysTable({ gateways, isLoading, selectedGateways, setSelect
                         gateway.status === "online" ? "registered" : gateway.status === "offline" ? "fail" : "noreg"
   
                       const badgeVariant =
-                        regStatus === "registered" ? "success" : regStatus === "fail" ? "destructive" : "secondary"
+                        regStatus === "registered" ? "default" : regStatus === "fail" ? "destructive" : "secondary"
   
                       return (
                         <Badge variant={badgeVariant} className="capitalize">

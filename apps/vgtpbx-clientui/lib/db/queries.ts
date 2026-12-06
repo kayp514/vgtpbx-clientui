@@ -111,10 +111,12 @@ export async function createPbxUser(input: PbxUserCreateInput): Promise<PbxUserF
     return await prisma.pbx_users.create({
       data: {
         ...PBX_USER_DEFAULTS,
+        user_uuid: crypto.randomUUID(),
         ...userData,
         pbx_user_settings: settings ? {
           create: settings.map(setting => ({
             ...PBX_USER_SETTING_DEFAULTS,
+            id: crypto.randomUUID(),
             ...setting
           }))
         } : undefined
@@ -146,6 +148,7 @@ export async function PbxupdateUser(
           deleteMany: {},  // Remove existing settings
           create: settings.map(setting => ({
             ...PBX_USER_SETTING_DEFAULTS,
+            id: crypto.randomUUID(),
             ...setting
           }))
         } : undefined
@@ -216,10 +219,12 @@ export async function createDomain(input: DomainCreateInput): Promise<Domain> {
     return await prisma.pbx_domains.create({
       data: {
         ...DOMAIN_DEFAULTS,
+        id: crypto.randomUUID(),
         ...domainData,
         domain_settings: settings ? {
-          create: settings.map(setting => ({
+          create: settings.map(({ domainId: _domainId, ...setting }) => ({
             ...DOMAIN_SETTING_DEFAULTS,
+            id: crypto.randomUUID(),
             ...setting
           }))
         } : undefined
@@ -249,8 +254,9 @@ export async function updateDomain(
         updatedBy: data.updatedBy || 'system',
         domain_settings: settings ? {
           deleteMany: {},
-          create: settings.map(setting => ({
+          create: settings.map(({ domainId: _domainId, ...setting }) => ({
             ...DOMAIN_SETTING_DEFAULTS,
+            id: crypto.randomUUID(),
             ...setting
           }))
         } : undefined
@@ -350,10 +356,12 @@ export async function createAccessControl(input: AccessControlCreateInput): Prom
     return await prisma.pbx_access_controls.create({
       data: {
         ...ACCESS_CONTROL_DEFAULTS,
+        id: crypto.randomUUID(),
         ...accessControlData,
         pbx_access_control_nodes: nodes ? {
-          create: nodes.map(node => ({
+          create: nodes.map(({ access_control_id_id: _accessControlId, ...node }) => ({
             ...ACCESS_CONTROL_NODE_DEFAULTS,
+            id: crypto.randomUUID(),
             ...node
           }))
         } : undefined
@@ -383,8 +391,9 @@ export async function updateAccessControl(
         updated_by: data.updated_by || 'system',
         pbx_access_control_nodes: nodes ? {
           deleteMany: {},  // Remove existing nodes
-          create: nodes.map(node => ({
+          create: nodes.map(({ access_control_id_id: _accessControlId, ...node }) => ({
             ...ACCESS_CONTROL_NODE_DEFAULTS,
+            id: crypto.randomUUID(),
             ...node
           }))
         } : undefined
@@ -713,6 +722,7 @@ export async function createModule(input: ModuleCreateInput): Promise<Module> {
     return await prisma.pbx_modules.create({
       data: {
         ...MODULE_DEFAULTS,
+        id: crypto.randomUUID(),
         ...input,
       }
     });
@@ -790,6 +800,7 @@ export async function createVariable(input: VariableCreateInput): Promise<Variab
     return await prisma.pbx_vars.create({
       data: {
         ...VARIABLE_DEFAULTS,
+        id: crypto.randomUUID(),
         ...input,
       }
     });

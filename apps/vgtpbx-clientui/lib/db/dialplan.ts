@@ -1,18 +1,69 @@
 import { create } from 'xmlbuilder2'
 import prisma from '@vgtpbx/db'
-import type { Prisma } from '@vgtpbx/db/types'
-import {
-  Dialplans,
-  DialplanDetails,
-  DialplanDefaults,
-  DialplanDefaultXmlDisplay,
-  DialplanXmlDisplay,
-  DatabaseError
-} from '@/lib/db/types'
-import { verifyAuthUser } from './q'
+import type { Prisma, pbx_dialplan_defaults } from '@vgtpbx/db/types'
+import { DatabaseError } from '@/lib/errors'
+
+// Columns returned by the dialplan lists. The display types below are derived
+// from them, so they always match the queries.
+const domainDialplanSelect = {
+  id: true,
+  context: true,
+  name: true,
+  number: true,
+  sequence: true,
+  xml: true,
+  enabled: true,
+  pbx_dialplan_details: {
+    where: { enabled: 'true' },
+    select: {
+      tag: true,
+      type: true,
+      data: true,
+      inline: true,
+      dp_break: true,
+      group: true,
+      sequence: true,
+      enabled: true
+    },
+    orderBy: [
+      { group: 'asc' },
+      { sequence: 'asc' }
+    ]
+  }
+} satisfies Prisma.pbx_dialplansSelect;
+
+const defaultDialplanSelect = {
+  id: true,
+  context: true,
+  name: true,
+  number: true,
+  sequence: true,
+  xml: true,
+  dp_enabled: true
+} satisfies Prisma.pbx_dialplan_defaultsSelect;
+
+/** An organization's dialplan in a list, with its enabled details. */
+export type DialplanXmlDisplay = Prisma.pbx_dialplansGetPayload<{ select: typeof domainDialplanSelect }> & {
+  source: 'domain';
+  details: Prisma.pbx_dialplansGetPayload<{ select: typeof domainDialplanSelect }>['pbx_dialplan_details'];
+};
+
+/** A default (global/public) dialplan in a list. */
+export type DialplanDefaultXmlDisplay = Prisma.pbx_dialplan_defaultsGetPayload<{ select: typeof defaultDialplanSelect }> & {
+  source: 'default';
+};
+
+/** An organization's dialplan with its enabled details and its domain. */
+export type Dialplans = Prisma.pbx_dialplansGetPayload<{
+  include: { pbx_dialplan_details: true; pbx_domains: true }
+}>;
+
+/** A default (global/public) dialplan. */
+export type DialplanDefaults = pbx_dialplan_defaults;
 
 interface GetDialplansOptions {
-  uid: string;
+  /** pbx_domains.id of the organization resolved by the proxy (requireCurrentOrg). */
+  domainId: string;
   skip?: number;
   take?: number;
   searchTerm?: string;
@@ -156,13 +207,17 @@ export async function getDialplanByContext(
   try {
     const domainToCheck = sipFromHost || callerContext;
     console.log(`Domain to check: ${domainToCheck}`);
-    const domainMapping = await prisma.domain_mapping.findFirst({
-      where: { fullDomain: domainToCheck },
-      select: { fullDomainUid: true }
-    });
+    // FreeSWITCH finds the organization by its SIP domain, pbx_domains.name
+    // (VGT-14, VGT-67).
+    const pbxDomain = domainToCheck
+      ? await prisma.pbx_domains.findUnique({
+          where: { name: domainToCheck },
+          select: { id: true }
+        })
+      : null;
 
-    // If domain mapping doesn't exist, we might still need global/public dialplans
-    const domainId = domainMapping?.fullDomainUid;
+    // If the domain doesn't exist, we might still need global/public dialplans
+    const domainId = pbxDomain?.id;
 
     // Fetch Global/Public Dialplans from pbx_dialplan_defaults (shared table)
     {/*    const defaultDialplans = await prisma.pbx_dialplan_defaults.findMany({
@@ -415,10 +470,10 @@ export async function getSystemVariables() {
 
 
 /**
- * Get all domain-specific dialplans for a tenant
+ * Get all domain-specific dialplans of an organization
  */
 export async function getDomainDialplans({
-  uid,
+  domainId,
   skip = 0,
   take = 50,
   searchTerm
@@ -427,22 +482,9 @@ export async function getDomainDialplans({
   total: number;
 }> {
   try {
-    const userMapping = await verifyAuthUser(uid);
-    if (!userMapping.exists || !userMapping.mapping || !userMapping.tenant) {
-      throw new Error('User mapping not found');
-    }
-
-    const domainMapping = await prisma.domain_mapping.findFirst({
-      where: { tenantId: userMapping.tenant.id }
-    });
-
-    if (!domainMapping) {
-      throw new Error('Domain mapping not found for tenant');
-    }
-
     const where: Prisma.pbx_dialplansWhereInput = {
       AND: [
-        { domain_id_id: domainMapping.fullDomainUid },
+        { domain_id_id: domainId },
         searchTerm ? {
           OR: [
             { name: { contains: searchTerm, mode: 'insensitive' } },
@@ -456,32 +498,7 @@ export async function getDomainDialplans({
     const [dialplans, total] = await Promise.all([
       prisma.pbx_dialplans.findMany({
         where,
-        select: {
-          id: true,
-          context: true,
-          name: true,
-          number: true,
-          sequence: true,
-          xml: true,
-          enabled: true,
-          pbx_dialplan_details: {
-            where: { enabled: 'true' },
-            select: {
-              tag: true,
-              type: true,
-              data: true,
-              inline: true,
-              dp_break: true,
-              group: true,
-              sequence: true,
-              enabled: true
-            },
-            orderBy: [
-              { group: 'asc' },
-              { sequence: 'asc' }
-            ]
-          }
-        },
+        select: domainDialplanSelect,
         orderBy: [
           { sequence: 'asc' },
           { name: 'asc' }
@@ -534,15 +551,7 @@ export async function getDefaultDialplans({
     const [dialplans, total] = await Promise.all([
       prisma.pbx_dialplan_defaults.findMany({
         where,
-        select: {
-          id: true,
-          context: true,
-          name: true,
-          number: true,
-          sequence: true,
-          xml: true,
-          dp_enabled: true
-        },
+        select: defaultDialplanSelect,
         orderBy: [
           { sequence: 'asc' },
           { name: 'asc' }
@@ -622,7 +631,7 @@ export async function getDefaultDialplanById(
  * Get combined dialplans (both domain-specific and defaults) for a tenant
  */
 export async function getAllDialplans({
-  uid,
+  domainId,
   skip = 0,
   take = 50,
   searchTerm
@@ -633,7 +642,7 @@ export async function getAllDialplans({
 }> {
   try {
     const [domainResults, defaultResults] = await Promise.all([
-      getDomainDialplans({ uid, skip, take, searchTerm }),
+      getDomainDialplans({ domainId, skip, take, searchTerm }),
       getDefaultDialplans({ skip, take, searchTerm })
     ]);
 

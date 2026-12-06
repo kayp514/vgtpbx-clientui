@@ -231,12 +231,14 @@ export async function completeOnboarding(
  * Provisioning status of the organization resolved from the host (VGT-14).
  */
 export async function getProvisioningStatus(): Promise<PbxDomain | null> {
-  try {
-    const org = await getCurrentOrg();
-    if (!org) {
-      return null;
-    }
+  // Outside the try: reading the request headers marks the page as dynamic,
+  // and Next.js signals that with an error that must not be caught here.
+  const org = await getCurrentOrg();
+  if (!org) {
+    return null;
+  }
 
+  try {
     const domain = await prisma.pbx_domains.findUnique({
       where: { id: org.id },
       select: {
