@@ -5,8 +5,6 @@ import { sipDomainFor } from "@vgtpbx/db/sip-domain";
 import { labelProblem } from "@/lib/org-label";
 import { getCurrentOrg } from "@/lib/org";
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
-import { orgOrigin } from "@/lib/hosts";
 
 import {
   createNextSessionCookie,
@@ -73,10 +71,8 @@ interface OnboardingInput {
 
 interface OnboardingResult {
   success: boolean;
-  /** Web label of the new organization. */
+  /** Web label of the new organization; its host is orgOrigin(portalName). */
   portalName?: string;
-  /** Where to send the user: the new organization's host, built on the server. */
-  redirectUrl?: string;
   error?: {
     message: string;
     code?: number;
@@ -194,14 +190,9 @@ export async function completeOnboarding(
       );
     }
 
-    // Built here from the validated label, so the browser never builds a
-    // redirect URL from its own input. Keeps the development port if any.
-    const port = (await headers()).get("host")?.match(/:(\d+)$/)?.[1];
-
     return {
       success: true,
       portalName: label,
-      redirectUrl: `${orgOrigin(label, port)}/`,
       data: {
         tenant: {
           id: input.tenantId,

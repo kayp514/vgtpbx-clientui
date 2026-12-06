@@ -95,15 +95,10 @@ export function Onboarding({ currentUser }: OnboardingProps) {
       });
 
       if (result.success) {
-        // Land on the new organization's own host (VGT-19). The server builds
-        // the URL from the label it validated and stored.
-        if (!result.redirectUrl) {
-          setError(
-            "Setup finished, but your address could not be opened. Please sign in again."
-          );
-          return;
-        }
-        window.location.assign(result.redirectUrl);
+        // Land on the new organization's own host (VGT-19). /onboarding sends a
+        // member to their organization's host with a server-side redirect built
+        // from the stored portalName, so no URL is built here from user input.
+        window.location.assign("/onboarding");
       } else {
         setError(result.error?.message || "Failed to complete setup");
       }
