@@ -38,9 +38,7 @@ export function SidebarContent() {
   const { state: sidebarState, toggleSidebar } = useSidebar();
   const isCollapsed = sidebarState === "collapsed";
 
-  // Extract slug from pathname (first segment after /)
-  const slug = pathname.split("/")[1] || "dashboard";
-  const navigation = React.useMemo(() => getNavigation(slug), [slug]);
+  const navigation = React.useMemo(() => getNavigation(), []);
 
   const [expandedSections, setExpandedSections] = React.useState<
     Record<string, boolean>
@@ -98,8 +96,8 @@ export function SidebarContent() {
 
   // Check if a section is active (any of its items is active)
   const isActiveSection = (href: string) => {
-    if (href === `/${slug}`) {
-      return pathname === `/${slug}`;
+    if (href === "/") {
+      return pathname === "/";
     }
     return pathname.startsWith(href);
   };

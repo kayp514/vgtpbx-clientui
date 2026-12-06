@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { completeOnboarding } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { Loader2, Check, ArrowRight, ArrowLeft, Phone } from "lucide-react";
 import { OnboardStep } from "@/components/onboard-step";
 import { labelProblem } from "@/lib/org-label";
+import { orgOrigin } from "@/lib/hosts";
 
 export interface OnboardingData {
   accountName: string;
@@ -40,7 +40,6 @@ const STEPS = [
 ];
 
 export function Onboarding({ currentUser }: OnboardingProps) {
-  const router = useRouter();
   const [currentStep, setCurrentStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -97,8 +96,10 @@ export function Onboarding({ currentUser }: OnboardingProps) {
       });
 
       if (result.success) {
-        const slug = result.slug || data.domain.trim().toLowerCase();
-        router.replace(`/${slug}`);
+        // Land on the new organization's own host (VGT-19). It is another
+        // origin, so this is a full navigation, not a client-side route change.
+        const portalName = result.portalName || data.domain.trim().toLowerCase();
+        window.location.assign(`${orgOrigin(portalName, window.location.port)}/`);
       } else {
         setError(result.error?.message || "Failed to complete setup");
       }

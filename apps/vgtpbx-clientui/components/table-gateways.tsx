@@ -30,11 +30,11 @@ export function GatewaysTable({ gateways, isLoading, selectedGateways, setSelect
     const [isDeleting, setIsDeleting] = useState<Record<string, boolean>>({})
   
     const handleViewDetails = (id: string) => {
-      router.push(`/dashboard/siptrunks/gateways/${id}`)
+      router.push(`/siptrunks/gateways/${id}`)
     }
   
     const handleEdit = (id: string) => {
-      router.push(`/dashboard/siptrunks/gateways/${id}/edit`)
+      router.push(`/siptrunks/gateways/${id}/edit`)
     }
   
     const handleDelete = async (id: string) => {

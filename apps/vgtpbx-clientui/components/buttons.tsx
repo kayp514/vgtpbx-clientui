@@ -22,7 +22,7 @@ type ButtonProps = React.ComponentProps<typeof ShadcnButton> & {
 export function CreateNewRuleButton() {
   const router = useRouter()
   return (
-  <Button onClick={() => router.push("/dashboard/dialplan/inboundrule/new")}>
+  <Button onClick={() => router.push("/dialplan/inboundrule/new")}>
     <Plus className="mr-2 h-4 w-4" />
     Create Rule
   </Button>
@@ -58,7 +58,7 @@ export function AddExtensionButton() {
   const router = useRouter()
 
   const handleAdd = () => {
-    router.push('/dashboard/accounts/extensions/add')
+    router.push('/accounts/extensions/add')
   }
 
   return (

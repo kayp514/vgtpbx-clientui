@@ -21,7 +21,7 @@ export function ProvisioningButton() {
     try {
       await toast.promise(
         (async () => {
-          const result = await triggerProvisioning(pbxDomain.id);
+          const result = await triggerProvisioning();
           if (!result.success) {
             throw new Error(result.error || "Failed to trigger provisioning");
           }

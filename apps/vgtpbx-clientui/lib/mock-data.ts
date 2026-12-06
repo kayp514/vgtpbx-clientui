@@ -629,8 +629,8 @@ function generateMockPortalAccess(): PortalAccess[] {
       navItemName: nav.item.name,
       roles: (nav.item.roles || ["admin", "superuser", "member"]) as UserRole[],
       isVisible: true,
-      isDefault: nav.item.href === "/dashboard",
-      defaultForRoles: nav.item.href === "/dashboard" ? ["member"] : [],
+      isDefault: nav.item.href === "/",
+      defaultForRoles: nav.item.href === "/" ? ["member"] : [],
       lastModified: new Date().toISOString(),
     }))
 }

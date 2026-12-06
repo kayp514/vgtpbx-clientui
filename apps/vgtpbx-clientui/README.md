@@ -6,7 +6,8 @@ Install, Turborepo and repo conventions are in the [root README](../../README.md
 
 ## What it serves
 
-- **`<org>.app.ternsecure.com`**, one organization per host. `proxy.ts` takes the label in front of `NEXT_PUBLIC_ROOT_DOMAIN`, looks it up as `pbx_domains.portalName` and passes the row to server code (`getCurrentOrg()` in `lib/org.ts`). An unknown or disabled label shows the not-found page (VGT-14). Until VGT-19 lands, pages still also carry the `/[slug]` path segment.
+- **`<org>.app.ternsecure.com`**, one organization per host. `proxy.ts` takes the label in front of `NEXT_PUBLIC_ROOT_DOMAIN`, looks it up as `pbx_domains.portalName` and passes the row to server code (`getCurrentOrg()` in `lib/org.ts`). An unknown or disabled label shows the not-found page (VGT-14). Paths carry no slug: `acme.app.ternsecure.com/users` (VGT-19).
+- **`app.ternsecure.com`**, the bare root domain, is never an organization. `/` redirects to `/onboarding`; organization pages there show the not-found page.
 - **FreeSWITCH config routes** `/api/v1/xmlhandler` and `/api/v1/httpapihandler`. The switch calls them, browsers don't. They must stay outside the user session check.
 
 ## Auth
@@ -29,9 +30,9 @@ Current state, still to change:
 
 | Path | What is there |
 | --- | --- |
-| `app/` | App Router root. `page.tsx` redirects `/` to the user's org or `/onboarding` (interim, VGT-54). |
-| `app/[slug]/` | The org's pages: overview, dialplan, SIP trunks, users, settings, switch. Routed by slug until VGT-19. |
-| `app/onboarding/` | Creates a new organization for a signed-in user with no `pbx_users` row. |
+| `app/` | App Router root. |
+| `app/(org)/` | The org's pages: overview (`/`), dialplan, SIP trunks, users, settings, switch. The layout requires the org resolved by the proxy (`requireCurrentOrg()`). |
+| `app/onboarding/` | Creates a new organization for a signed-in user with no `pbx_users` row, then sends them to `https://<portalName>.<root domain>/`. A user who already has one is sent to their org's host. |
 | `app/api/v1/` | Route handlers: FreeSWITCH config (`xmlhandler`, `httpapihandler`) and the domains, users and invites APIs. |
 | `app/actions.ts` | Server actions. |
 | `components/` | UI components; `components/ui` is shadcn/ui. |

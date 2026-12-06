@@ -42,7 +42,7 @@ export function InboundRulesTable({ rules, onDelete }: InboundRulesTableProps) {
   }
 
   const handleEdit = (id: string) => {
-    router.push(`/dashboard/dialplan/inboundrule/${id}/edit`)
+    router.push(`/dialplan/inboundrule/${id}/edit`)
   }
 
   return (

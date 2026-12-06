@@ -7,7 +7,6 @@ import {
   useCallback,
   useEffect,
 } from "react";
-import { useParams } from "next/navigation";
 import type { PbxDomain } from "@/lib/provisioning";
 import { getProvisioningStatus } from "@/app/actions";
 
@@ -22,31 +21,26 @@ export const ProvisioningCtx = createContext<
 >(undefined);
 
 function ProvisioningProvider({ children }: { children: React.ReactNode }) {
-  const params = useParams();
-  const slug = params?.slug as string | undefined;
-
   const [pbxDomain, setPbxDomain] = useState<PbxDomain | null>(null);
   const [isChecking, setIsChecking] = useState(false);
 
+  // The organization comes from the host (VGT-14): the server action reads it
+  // from the request, so nothing is passed from here.
   const refreshStatus = useCallback(async () => {
-    if (!slug) return;
-
     setIsChecking(true);
     try {
-      const status = await getProvisioningStatus(slug);
+      const status = await getProvisioningStatus();
       setPbxDomain(status);
     } catch (error) {
       console.error("Failed to refresh provisioning status:", error);
     } finally {
       setIsChecking(false);
     }
-  }, [slug]);
+  }, []);
 
   useEffect(() => {
-    if (slug) {
-      refreshStatus();
-    }
-  }, [slug, refreshStatus]);
+    refreshStatus();
+  }, [refreshStatus]);
 
   const value: ProvisioningContextType = {
     pbxDomain,

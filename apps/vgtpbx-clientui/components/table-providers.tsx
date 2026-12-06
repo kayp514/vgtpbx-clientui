@@ -157,11 +157,11 @@ export function ProvidersTable({ providers, isLoading }: ProvidersTableProps) {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                          <DropdownMenuItem onClick={() => router.push(`/dashboard/siptrunks/providers/${provider.id}`)}>
+                          <DropdownMenuItem onClick={() => router.push(`/siptrunks/providers/${provider.id}`)}>
                             <ExternalLink className="mr-2 h-4 w-4" />
                             View Details
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => router.push(`/dashboard/siptrunks/providers/${provider.id}/edit`)}>
+                          <DropdownMenuItem onClick={() => router.push(`/siptrunks/providers/${provider.id}/edit`)}>
                             <Edit className="mr-2 h-4 w-4" />
                             Edit Provider
                           </DropdownMenuItem>

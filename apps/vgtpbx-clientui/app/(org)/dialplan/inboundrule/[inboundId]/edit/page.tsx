@@ -33,7 +33,7 @@ export default async function EditRulePage({ params }: EditRulePageProps) {
           description="Modify the configuration for this inbound rule"
           actions={
             <Button variant="outline" asChild>
-              <Link href="/dashboard/dialplan/inboundrule">
+              <Link href="/dialplan/inboundrule">
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back to Inbound Rules
               </Link>

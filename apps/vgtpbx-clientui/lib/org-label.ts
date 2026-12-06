@@ -76,12 +76,3 @@ export function classifyHost(hostHeader: string | null | undefined): HostKind {
 
   return { kind: "org", label };
 }
-
-/**
- * Origin of an organization's web host, built from its label and ROOT_DOMAIN,
- * for example `https://acme.app.localhost:3000`. Pass the development port when
- * there is one (in the browser: `window.location.port`).
- */
-export function orgOrigin(label: string, port?: string): string {
-  return `https://${label}.${ROOT_DOMAIN}${port ? `:${port}` : ""}`;
-}

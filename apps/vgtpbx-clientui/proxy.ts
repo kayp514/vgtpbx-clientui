@@ -51,6 +51,13 @@ export default ternSecureProxy(async (auth, request) => {
             }
             requestHeaders.set(ORG_HEADER, encodeOrg(org));
         }
+        // The bare root domain has no organization pages: `/` goes to onboarding
+        // (VGT-19). The organization pages there show the not-found page.
+        if (host.kind === 'root' && request.nextUrl.pathname === '/') {
+            const url = request.nextUrl.clone();
+            url.pathname = '/onboarding';
+            return NextResponse.redirect(url);
+        }
     }
 
     if (!publicPaths(request)) {

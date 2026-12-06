@@ -1,21 +1,18 @@
 import { UsersClient } from "@/components/users-client";
-import { listUsersByDomain } from "@/app/actions";
+import { listUsersByDomainId } from "@/lib/db/queries_v2";
+import { requireCurrentOrg } from "@/lib/org";
 import { auth } from "@tern-secure/nextjs/server";
 import type { AuthUsers } from "@/lib/db/types";
 
-interface PageProps {
-  params: Promise<{ slug: string }>;
-}
-
-export default async function UsersPage({ params }: PageProps) {
-  const { slug } = await params;
+export default async function UsersPage() {
+  const org = await requireCurrentOrg();
   const { userId, redirectToSignIn, require } = await auth();
 
   if ((require({ admin: true }), !userId)) {
     return redirectToSignIn();
   }
 
-  const domainUsers = await listUsersByDomain(slug);
+  const domainUsers = await listUsersByDomainId(org.id);
 
   // TODO(VGT-32): build this list from pbx_users plus Firebase profile data
   // (name, photo) and the role in pbx_users.groupId. Until then only the

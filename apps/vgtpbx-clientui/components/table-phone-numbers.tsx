@@ -223,11 +223,11 @@ export function PhoneNumbersTable({ phoneNumbers, isLoading }: PhoneNumbersTable
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                          <DropdownMenuItem onClick={() => router.push(`/dashboard/siptrunks/numbers/${phoneNumber.id}`)}>
+                          <DropdownMenuItem onClick={() => router.push(`/siptrunks/numbers/${phoneNumber.id}`)}>
                             <ExternalLink className="mr-2 h-4 w-4" />
                             View Details
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => router.push(`/dashboard/siptrunks/numbers/${phoneNumber.id}/edit`)}>
+                          <DropdownMenuItem onClick={() => router.push(`/siptrunks/numbers/${phoneNumber.id}/edit`)}>
                             <Edit className="mr-2 h-4 w-4" />
                             Edit Number
                           </DropdownMenuItem>
