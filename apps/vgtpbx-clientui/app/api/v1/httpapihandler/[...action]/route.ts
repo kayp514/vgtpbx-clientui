@@ -5,7 +5,7 @@ import { HttpApiResponse, FreeswitchEventData } from '@/lib/handlers/types'
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { action: string[] } }
+  { params }: { params: Promise<{ action: string[] }> }
 ) {
   try {
     const [action, ...subActions] = (await params).action;

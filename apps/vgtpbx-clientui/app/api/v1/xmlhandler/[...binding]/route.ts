@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { create } from 'xmlbuilder2'
 import prisma from '@vgtpbx/db'
-import { getDirectoryExtension } from '@/lib/db/q'
+import { getDirectoryExtension } from '@/lib/db/directory'
 import { getDialplanByContext, getSystemVariables } from '@/lib/db/dialplan'
 import { logToFreeswitchConsole } from '@/lib/switchLogger'
 import { validate as isValidUUID } from 'uuid'
@@ -147,10 +147,14 @@ async function handleDirectory(formData: FormData) {
         case 'call_screen_enabled':
         case 'directory_visible':
         case 'directory_exten_visible':
-          value = extension[key] === true ? 'true' : 'false';
+          // These columns hold the strings 'true' / 'false', not booleans.
+          value = extension[key] === 'true' ? 'true' : 'false';
           break;
         case 'call_timeout':
           value = extension[key]?.toString() || '30';
+          break;
+        case 'limit_max':
+          value = extension[key]?.toString() || '';
           break;
         // Handle forwarding destinations
         case 'forward_all_destination':
@@ -173,7 +177,6 @@ async function handleDirectory(formData: FormData) {
         case 'accountcode':
         case 'user_record':
         case 'hold_music':
-        case 'limit_max':
         case 'limit_destination':
         case 'call_group':
           value = extension[key] || '';
@@ -772,7 +775,7 @@ async function handleLanguages(formData: FormData) {
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { binding: string[] } }
+  { params }: { params: Promise<{ binding: string[] }> }
 ) {
   const binding = (await params).binding[0];
   let formData;

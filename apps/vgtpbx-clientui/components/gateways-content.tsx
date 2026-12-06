@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 
 export function GatewaysContent() {
-    const { gateways, isLoading, refetch } = useGateways()
+    const { gateways, isLoading } = useGateways()
     const [searchQuery, setSearchQuery] = useState("")
     const [statusFilter, setStatusFilter] = useState("all")
     const [providerFilter, setProviderFilter] = useState("all")
@@ -49,9 +49,8 @@ export function GatewaysContent() {
       setSelectedGateways([])
     }
   
-    const handleRefreshData = () => {
-      if (refetch) refetch()
-    }
+    // useGateways (mock data) has no refetch yet, so refreshing does nothing.
+    const handleRefreshData = () => {}
   
     return (
       <div className="space-y-4">

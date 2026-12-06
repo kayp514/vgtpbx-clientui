@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -20,187 +19,61 @@ import {
   UserCheck,
 } from "lucide-react";
 import type { AuthUsers } from "@/lib/db/types";
-import { toast } from "sonner";
 
 interface UserActionsCellProps {
   user: AuthUsers;
 }
 
+// The user actions are disabled until user management is built on pbx_users
+// and the tenant's Firebase users (VGT-30, VGT-32). The server actions they
+// used were removed with the old auth tables (VGT-10).
 export function UserActionsCell({ user }: UserActionsCellProps) {
-  const [loading, setLoading] = useState(false);
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [isDisableDialogOpen, setIsDisableDialogOpen] = useState(false);
-  const [isEnableDialogOpen, setIsEnableDialogOpen] = useState(false);
-  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
-  const [userToAction, setUserToAction] = useState<string | null>(null);
-  const [editFormData, setEditFormData] = useState({
-    email: user.email,
-  });
-  const [isSaving, setIsSaving] = useState(false);
-  const [isRoleDialogOpen, setIsRoleDialogOpen] = useState(false);
-  const [selectedRole, setSelectedRole] = useState(user.customClaims?.role);
-  const [isUpdatingRole, setIsUpdatingRole] = useState(false);
-
-  const handleDisableUser = async (uid: string) => {
-    setLoading(true);
-    try {
-      await disableUser(uid);
-      toast.success("User has been successfully disabled.", {
-        duration: 3000,
-      });
-    } catch (error) {
-      toast.error("Failed to disable user.", {
-        duration: 3000,
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleEnableUser = async (uid: string) => {
-    setLoading(true);
-    try {
-      await enableUser(uid);
-      toast.success("User has been successfully enabled.", {
-        duration: 3000,
-      });
-    } catch (error) {
-      toast.error("Failed to enable user.", {
-        duration: 3000,
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleDeleteUser = async (uid: string) => {
-    setLoading(true);
-    try {
-      await deleteUser(uid);
-      toast.success("User deleted", {
-        description: "User has been successfully deleted.",
-        duration: 3000,
-      });
-    } catch (error) {
-      toast.error("Failed to delete user.", {
-        description: "Failed to delete user.",
-        duration: 3000,
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleEditUser = async () => {
-    setIsSaving(true);
-    try {
-      toast.success("User has been successfully updated.", {
-        duration: 3000,
-      });
-    } catch (error) {
-      toast.error("Failed to update user.", {
-        duration: 3000,
-      });
-    } finally {
-      setIsSaving(false);
-      setIsEditDialogOpen(false);
-    }
-  };
-
-  const handleRoleChange = async () => {
-    setIsRoleDialogOpen(false);
-    try {
-      await setUserRole(user.uid, selectedRole);
-      toast.success("User role has been changed.", {
-        duration: 3000,
-      });
-    } catch (error) {
-      toast.error("Failed to update user role.", {
-        duration: 3000,
-      });
-      setIsRoleDialogOpen(true);
-    } finally {
-      setIsRoleDialogOpen(false);
-    }
-  };
-
-  const confirmDeleteUser = () => {
-    setUserToAction(user.uid);
-    setIsDeleteDialogOpen(true);
-  };
-
-  const confirmDisableUser = () => {
-    setUserToAction(user.uid);
-    setIsDisableDialogOpen(true);
-  };
-
-  const confirmEnableUser = () => {
-    setUserToAction(user.uid);
-    setIsEnableDialogOpen(true);
-  };
-
-  const openEditDialog = () => {
-    setEditFormData({
-      email: user.email,
-    });
-    setIsEditDialogOpen(true);
-  };
-
-  const openRoleDialog = () => {
-    setSelectedRole(user.customClaims?.role);
-    setIsRoleDialogOpen(true);
-  };
-
   return (
-    <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            className="h-8 w-8 p-0 opacity-70 group-hover:opacity-100"
-          >
-            <span className="sr-only">Open menu</span>
-            <MoreHorizontal className="h-4 w-4" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuLabel>Actions</DropdownMenuLabel>
-          <DropdownMenuItem
-            onClick={openEditDialog}
-            className="cursor-pointer"
-          >
-            <Edit className="mr-2 h-4 w-4" />
-            Edit User
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          className="h-8 w-8 p-0 opacity-70 group-hover:opacity-100"
+        >
+          <span className="sr-only">Open menu</span>
+          <MoreHorizontal className="h-4 w-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+        <DropdownMenuItem disabled>
+          <Edit className="mr-2 h-4 w-4" />
+          Edit User
+        </DropdownMenuItem>
+        <DropdownMenuItem disabled>
+          <Mail className="mr-2 h-4 w-4" />
+          Change Role
+        </DropdownMenuItem>
+        <DropdownMenuItem disabled>
+          <Shield className="mr-2 h-4 w-4" />
+          Manage Permissions
+        </DropdownMenuItem>
+        {user.disabled ? (
+          <DropdownMenuItem disabled>
+            <UserCheck className="mr-2 h-4 w-4" />
+            Enable User
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={openRoleDialog} className="cursor-pointer">
-            <Mail className="mr-2 h-4 w-4" />
-            Change Role
+        ) : (
+          <DropdownMenuItem disabled>
+            <UserX className="mr-2 h-4 w-4" />
+            Disable User
           </DropdownMenuItem>
-          <DropdownMenuItem className="cursor-pointer">
-            <Shield className="mr-2 h-4 w-4" />
-            Manage Permissions
-          </DropdownMenuItem>
-          {user.disabled ? (
-            <DropdownMenuItem onClick={confirmEnableUser}>
-              <UserCheck className="mr-2 h-4 w-4" />
-              Enable User
-            </DropdownMenuItem>
-          ) : (
-            <DropdownMenuItem onClick={confirmDisableUser}>
-              <UserX className="mr-2 h-4 w-4" />
-              Disable User
-            </DropdownMenuItem>
-          )}
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            onClick={confirmDeleteUser}
-            className="cursor-pointer text-destructive"
-          >
-            <Trash2 className="mr-2 h-4 w-4" />
-            Delete User
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </>
+        )}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem disabled className="text-destructive">
+          <Trash2 className="mr-2 h-4 w-4" />
+          Delete User
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <p className="px-2 py-1.5 text-xs text-muted-foreground">
+          Coming soon
+        </p>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
