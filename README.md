@@ -37,7 +37,7 @@ Several steps are not built yet. Some wait on TernSecure SDK changes (redirect a
 
 ## Prerequisites
 
-- **Node 20.** `engines.node` is `^20`.
+- **Node 26.** `engines.node` is `26.x` (root, `apps/vgtpbx-clientui`, `apps/auth`), and `.nvmrc` holds `26`. Node 20 is discontinued on the hosting platform (VGT-65).
 - **pnpm 10.** `packageManager` pins `pnpm@10.10.0`. Run `corepack enable` to get the pinned version.
 - **PostgreSQL** for the PBX database.
 - **A Firebase project with Identity Platform** (multi-tenancy enabled) and a service account for the Admin SDK.

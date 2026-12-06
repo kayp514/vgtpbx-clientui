@@ -20,7 +20,7 @@
     "server-only": "^0.0.1"
   },
   "devDependencies": {
-    "@types/node": "^20",
+    "@types/node": "^26",
     "dotenv": "^16.6.1",
     "prisma": "6.19.0",
     "tsx": "^4.19.3",
