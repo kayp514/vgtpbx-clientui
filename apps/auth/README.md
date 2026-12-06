@@ -14,7 +14,7 @@ Install, Turborepo and repo conventions are in the [root README](../../README.md
 | `/api/auth/*` | Creates and refreshes the server session cookie, and handles sign-out (clears the cookie, revokes refresh tokens) |
 | `/__/auth/*`, `/__/firebase/*` | Rewritten to the Firebase auth domain (see `next.config.ts`) |
 
-The session cookie must be set on `.app.ternsecure.com`, so every org host receives it. Today it is set on the auth app's own host only, because the SDK has no cookie `domain` option yet ([TAS-8](https://lifesprintcare.atlassian.net/browse/TAS-8)).
+The session cookie is set on `.app.ternsecure.com` (`.app.localhost` in development), so every org host receives it ([TAS-8](https://lifesprintcare.atlassian.net/browse/TAS-8), VGT-60). `lib/auth.ts` holds one `authCookies` object, used by the API handler and by `proxy.ts`, so a token refresh keeps the same domain ([TAS-13](https://lifesprintcare.atlassian.net/browse/TAS-13), VGT-64). The customer app uses the same settings.
 
 ## No database
 
@@ -39,7 +39,6 @@ Neither rule is in place yet:
 - `<SignIn>` and `<SignUp>` need `routing="path"` and `path="/sign-in"` (or `/sign-up`). With the default hash router they ignore `?redirect_url` ([VGT-52](https://lifesprintcare.atlassian.net/browse/VGT-52), [TAS-11](https://lifesprintcare.atlassian.net/browse/TAS-11)). `/sign-in` already uses path routing; `/sign-up` does not yet.
 - Open SDK gaps that block the full flow:
   - [TAS-6](https://lifesprintcare.atlassian.net/browse/TAS-6): cross-origin redirect allow-list.
-  - [TAS-8](https://lifesprintcare.atlassian.net/browse/TAS-8): cookie domain.
   - [TAS-9](https://lifesprintcare.atlassian.net/browse/TAS-9): per-request tenant.
 
 ## Run
@@ -60,6 +59,6 @@ Copy `.env.example` to `.env` in this folder and fill it in. Never commit `.env`
 | Firebase client | `NEXT_PUBLIC_FIREBASE_*` | Firebase web config for the sign-in UI. Must be the same Firebase project as the customer app. |
 | Sign-in URLs | `NEXT_PUBLIC_SIGN_IN_URL=/sign-in`, `NEXT_PUBLIC_SIGN_UP_URL=/sign-up` | This app's own pages |
 | Redirect overrides | `NEXT_PUBLIC_SIGN_IN_FORCE_REDIRECT_URL`, `NEXT_PUBLIC_SIGN_UP_FORCE_REDIRECT_URL` | Leave empty. A value overrides `redirect_url`. |
-| Root domain | `NEXT_PUBLIC_ROOT_DOMAIN`, `NEXT_PUBLIC_AUTH_PORT` | Base domain (`app.ternsecure.com`, or `app.localhost` in dev) and this app's dev port. `lib/hosts.ts` builds the `apiUrl` and the future cookie domain (TAS-8) from them. |
+| Root domain | `NEXT_PUBLIC_ROOT_DOMAIN`, `NEXT_PUBLIC_AUTH_PORT` | Base domain (`app.ternsecure.com`, or `app.localhost` in dev) and this app's dev port. `lib/hosts.ts` builds the `apiUrl` and the session cookie domain (`SESSION_COOKIE_DOMAIN`) from them. |
 
 No `DATABASE_URL`: this app must not have one.
