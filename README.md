@@ -154,9 +154,13 @@ Both apps read the base domain from `NEXT_PUBLIC_ROOT_DOMAIN` through `lib/hosts
 
 ### Known gaps
 
-- **The session cookie is not shared yet.** It must be set with `Domain=.app.localhost` (`.app.ternsecure.com` in production), but the TernSecure SDK has no cookie `domain` option ([TAS-8](https://lifesprintcare.atlassian.net/browse/TAS-8)). Until then, after signing in on `auth.app.localhost` the org host does not receive the cookie and sends you back to sign-in. `apps/auth/lib/auth.ts` marks where to set it (`TODO(TAS-8)`).
-- **Cross-origin calls to `/api/auth` will be refused.** The customer app's provider calls the auth app's API from another origin. The SDK's default CORS list is empty, and its preflight response joins the allowed origins into one header, which browsers reject when the list has more than one entry or a wildcard.
-- **Secure cookies.** The SDK sets `Secure` only when `NODE_ENV=production`. HTTPS in dev means `Secure` cookies are accepted when they are set.
+- **Cross-origin calls to `/api/auth` are refused.** The customer app's `TernSecureProvider` calls the auth app's API (`apiUrl` is `AUTH_ORIGIN`) from another origin. In the TernSecure SDK (canary v20261205194300):
+  - the allowed origins default to an empty list, so every cross-origin request gets `403 CORS_ORIGIN_NOT_ALLOWED`;
+  - the preflight response sends the configured list joined into one `Access-Control-Allow-Origin` header instead of the request's origin, so only a single exact origin can work, never several entries or a pattern such as `*.app.ternsecure.com`; `*` cannot be used with cookies;
+  - the actual `GET`/`POST` responses carry no `Access-Control-Allow-Origin` header at all.
+- **Secure cookies.** Unless `cookies.secure` is set, the SDK sets `Secure` only when `NODE_ENV=production`. Both dev servers use HTTPS, so `Secure` cookies are accepted when they are set.
+
+No longer gaps: the session cookie is shared on `.app.localhost` (`.app.ternsecure.com` in production) since TernSecure added the cookie `domain` option ([TAS-8](https://lifesprintcare.atlassian.net/browse/TAS-8), VGT-60). Both apps pass the same `authCookies` from `lib/auth.ts` to the API handler and to the proxy, so a token refresh on an org host rewrites the shared cookie instead of adding a host-only one ([TAS-13](https://lifesprintcare.atlassian.net/browse/TAS-13), VGT-64).
 
 ## Turborepo
 
