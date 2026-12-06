@@ -1,7 +1,3 @@
-// Every host lives under one base domain: app.ternsecure.com in production,
-// app.localhost in development (see the root README, "Local subdomains").
-// The same file exists in apps/vgtpbx-clientui/lib/hosts.ts; keep them in sync.
-
 /** Base domain, for example `app.ternsecure.com` or `app.localhost`. */
 export const ROOT_DOMAIN =
   process.env.NEXT_PUBLIC_ROOT_DOMAIN || "app.ternsecure.com";

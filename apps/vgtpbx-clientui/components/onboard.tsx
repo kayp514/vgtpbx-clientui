@@ -15,6 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Loader2, Check, ArrowRight, ArrowLeft, Phone } from "lucide-react";
 import { OnboardStep } from "@/components/onboard-step";
+import { labelProblem } from "@/lib/org-label";
 
 export interface OnboardingData {
   accountName: string;
@@ -53,7 +54,9 @@ export function Onboarding({ currentUser }: OnboardingProps) {
       const slug = data.accountName
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "");
+        .replace(/^-|-$/g, "")
+        .slice(0, 63)
+        .replace(/-+$/, "");
       setData((prev) => ({ ...prev, domain: slug }));
     } else {
       setData((prev) => ({ ...prev, domain: "" }));
@@ -62,7 +65,7 @@ export function Onboarding({ currentUser }: OnboardingProps) {
 
   const canProceed = (): boolean => {
     if (currentStep === 1) return data.accountName.length >= 2;
-    if (currentStep === 2) return data.domain.length >= 3;
+    if (currentStep === 2) return labelProblem(data.domain) === null;
     return true;
   };
 
