@@ -96,9 +96,16 @@ export function Onboarding({ currentUser }: OnboardingProps) {
       });
 
       if (result.success) {
-        // Land on the new organization's own host (VGT-19). It is another
-        // origin, so this is a full navigation, not a client-side route change.
-        const portalName = result.portalName || data.domain.trim().toLowerCase();
+        // Land on the new organization's own host (VGT-19). Only the label the
+        // server validated and stored is used, never the form value, so the
+        // redirect can only go to <label>.<root domain>.
+        const portalName = result.portalName;
+        if (!portalName || labelProblem(portalName)) {
+          setError(
+            "Setup finished, but your address could not be opened. Please sign in again."
+          );
+          return;
+        }
         window.location.assign(`${orgOrigin(portalName, window.location.port)}/`);
       } else {
         setError(result.error?.message || "Failed to complete setup");
