@@ -29,12 +29,12 @@ export type NavItem = {
   permission?: string
 }
 
-export function getNavigation(slug: string): NavItem[] {
+export function getNavigation(): NavItem[] {
   return [
     // Overview Section - No submenu
     {
       name: "Overview",
-      href: `/${slug}`,
+      href: "/",
       icon: Home,
       section: "overview",
       roles: ["admin", "superuser", "member"],
@@ -50,21 +50,21 @@ export function getNavigation(slug: string): NavItem[] {
       submenu: [
         {
           name: "All Users",
-          href: `/${slug}/users`,
+          href: "/users",
           icon: Users,
           roles: ["admin", "superuser", "member"],
           permission: "users.view",
         },
         {
           name: "User Groups",
-          href: `/${slug}/users/groups`,
+          href: "/users/groups",
           icon: Users,
           roles: ["admin", "superuser"],
           permission: "user_groups.view",
         },
         {
           name: "Permissions",
-          href: `/${slug}/users/permissions`,
+          href: "/users/permissions",
           icon: Users,
           roles: ["admin", "superuser"],
           permission: "permissions.view",
@@ -82,14 +82,14 @@ export function getNavigation(slug: string): NavItem[] {
       submenu: [
         {
           name: "Inbound Rules",
-          href: `/${slug}/dialplan/inboundrule`,
+          href: "/dialplan/inboundrule",
           icon: FileText,
           roles: ["admin", "superuser"],
           permission: "dialplan.inbound",
         },
         {
           name: "Outbound Rules",
-          href: `/${slug}/dialplan/outboundrule`,
+          href: "/dialplan/outboundrule",
           icon: FileText,
           roles: ["admin", "superuser"],
           permission: "dialplan.outbound",
@@ -107,35 +107,35 @@ export function getNavigation(slug: string): NavItem[] {
       submenu: [
         {
           name: "Ring Groups",
-          href: `/${slug}/voice/ring-groups`,
+          href: "/voice/ring-groups",
           icon: Users,
           roles: ["admin", "superuser", "member"],
           permission: "voice.ring_groups",
         },
         {
           name: "Call Queues",
-          href: `/${slug}/voice/queues`,
+          href: "/voice/queues",
           icon: PhoneCall,
           roles: ["admin", "superuser", "member"],
           permission: "voice.queues",
         },
         {
           name: "Time Conditions",
-          href: `/${slug}/voice/time-conditions`,
+          href: "/voice/time-conditions",
           icon: Clock,
           roles: ["admin", "superuser"],
           permission: "voice.time_conditions",
         },
         {
           name: "IVR Menus",
-          href: `/${slug}/voice/ivr`,
+          href: "/voice/ivr",
           icon: GitFork,
           roles: ["admin", "superuser"],
           permission: "voice.ivr",
         },
         {
           name: "Voicemail",
-          href: `/${slug}/voice/voicemail`,
+          href: "/voice/voicemail",
           icon: Voicemail,
           roles: ["admin", "superuser", "member"],
           permission: "voice.voicemail",
@@ -153,21 +153,21 @@ export function getNavigation(slug: string): NavItem[] {
       submenu: [
         {
           name: "SMS",
-          href: `/${slug}/messaging/sms`,
+          href: "/messaging/sms",
           icon: MessageSquare,
           roles: ["admin", "superuser", "member"],
           permission: "messaging.sms",
         },
         {
           name: "Chat",
-          href: `/${slug}/messaging/chat`,
+          href: "/messaging/chat",
           icon: MessageSquare,
           roles: ["admin", "superuser", "member"],
           permission: "messaging.chat",
         },
         {
           name: "Templates",
-          href: `/${slug}/messaging/templates`,
+          href: "/messaging/templates",
           icon: MessageSquare,
           roles: ["admin", "superuser"],
           permission: "messaging.templates",
@@ -185,14 +185,14 @@ export function getNavigation(slug: string): NavItem[] {
       submenu: [
         {
           name: "Rules",
-          href: `/${slug}/siptrunks/rules`,
+          href: "/siptrunks/rules",
           icon: Shield,
           roles: ["admin", "superuser"],
           permission: "siptrunks.rules",
         },
         {
           name: "Gateways",
-          href: `/${slug}/siptrunks/gateways`,
+          href: "/siptrunks/gateways",
           icon: Network,
           roles: ["admin", "superuser"],
           permission: "siptrunks.gateways",
@@ -210,21 +210,21 @@ export function getNavigation(slug: string): NavItem[] {
       submenu: [
         {
           name: "Call History",
-          href: `/${slug}/reports/call-history`,
+          href: "/reports/call-history",
           icon: BarChart3,
           roles: ["admin", "superuser", "member"],
           permission: "reports.call_history",
         },
         {
           name: "Call Analytics",
-          href: `/${slug}/reports/analytics`,
+          href: "/reports/analytics",
           icon: BarChart3,
           roles: ["admin", "superuser"],
           permission: "reports.analytics",
         },
         {
           name: "Usage Reports",
-          href: `/${slug}/reports/usage`,
+          href: "/reports/usage",
           icon: BarChart3,
           roles: ["admin", "superuser"],
           permission: "reports.usage",
@@ -242,14 +242,14 @@ export function getNavigation(slug: string): NavItem[] {
       submenu: [
         {
           name: "Account",
-          href: `/${slug}/settings/account`,
+          href: "/settings/account",
           icon: Building2,
           roles: ["admin", "superuser"],
           permission: "settings.account",
         },
         {
           name: "Billing",
-          href: `/${slug}/settings/billing`,
+          href: "/settings/billing",
           icon: CreditCard,
           roles: ["admin", "superuser"],
           permission: "settings.billing",
@@ -267,28 +267,28 @@ export function getNavigation(slug: string): NavItem[] {
       submenu: [
         {
           name: "Overview",
-          href: `/${slug}/switch`,
+          href: "/switch",
           icon: BarChart3,
           roles: ["admin", "superuser"],
           permission: "switch.overview",
         },
         {
           name: "Active Channels",
-          href: `/${slug}/switch/channels`,
+          href: "/switch/channels",
           icon: Phone,
           roles: ["admin", "superuser"],
           permission: "switch.channels",
         },
         {
           name: "Registrations",
-          href: `/${slug}/switch/registrations`,
+          href: "/switch/registrations",
           icon: Users,
           roles: ["admin", "superuser"],
           permission: "switch.registrations",
         },
         {
           name: "Calls",
-          href: `/${slug}/switch/calls`,
+          href: "/switch/calls",
           icon: PhoneCall,
           roles: ["admin", "superuser"],
           permission: "switch.calls",

@@ -2,17 +2,11 @@ import { SwitchContent } from "@/components/switch-content";
 import { getProvisioningStatus } from "@/app/actions";
 import { redirect } from "next/navigation";
 
-interface PageProps {
-  params: Promise<{ slug: string }>;
-}
-
-export default async function SwitchPage({ params }: PageProps) {
-  const { slug } = await params;
-
-  const provisioningStatus = await getProvisioningStatus(slug);
+export default async function SwitchPage() {
+  const provisioningStatus = await getProvisioningStatus();
 
   if (!provisioningStatus || provisioningStatus.status !== "provisioned") {
-    redirect(`/${slug}`);
+    redirect("/");
   }
 
   // TODO: Fetch initial switch status from ESL server

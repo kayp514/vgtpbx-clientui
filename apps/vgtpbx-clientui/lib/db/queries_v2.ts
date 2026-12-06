@@ -11,21 +11,11 @@ import type { DomainUser } from '@/lib/db/types';
 // DOMAIN USER QUERIES
 // ============================================================================
 
-// TODO(VGT-19): resolve the domain from the host name, not subscription.slug.
 // TODO(VGT-32): merge Firebase profile data (name, photo) into the list.
-export async function listUsersByDomainSlug(slug: string): Promise<DomainUser[]> {
-    const subscription = await prisma.subscription.findUnique({
-        where: { slug },
-        select: { domainId: true }
-    });
-
-    if (!subscription) {
-        return [];
-    }
-
+export async function listUsersByDomainId(domainId: string): Promise<DomainUser[]> {
     return prisma.pbx_users.findMany({
         where: {
-            domainId: subscription.domainId
+            domainId
         },
         select: {
             id: true,
@@ -45,24 +35,15 @@ export async function listUsersByDomainSlug(slug: string): Promise<DomainUser[]>
 }
 
 /**
- * Get subscription slug for a user by their Firebase uid
- * Used when we need to determine which domain a user belongs to
+ * Web label (`pbx_domains.portalName`) of the organization a user belongs to,
+ * by Firebase uid. Used by onboarding to send an existing member to their own
+ * host. Not used for routing: the proxy resolves the organization from the host.
  */
-// TODO(VGT-19): routing moves to the host name; this lookup goes away.
-export async function getSlugByUserId(uid: string): Promise<string | null> {
+export async function getPortalNameByUserId(uid: string): Promise<string | null> {
     const pbxUser = await prisma.pbx_users.findFirst({
         where: { firebaseUid: uid },
-        select: {
-            domainId: true,
-            pbx_domains: {
-                select: {
-                    subscription: {
-                        select: { slug: true }
-                    }
-                }
-            }
-        }
+        select: { pbx_domains: { select: { portalName: true } } },
     });
 
-    return pbxUser?.pbx_domains?.subscription?.slug ?? null;
+    return pbxUser?.pbx_domains?.portalName ?? null;
 }

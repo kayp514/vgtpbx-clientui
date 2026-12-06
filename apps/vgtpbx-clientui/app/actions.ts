@@ -3,8 +3,8 @@
 import prisma from "@vgtpbx/db";
 import { sipDomainFor } from "@vgtpbx/db/sip-domain";
 import { labelProblem } from "@/lib/org-label";
+import { getCurrentOrg } from "@/lib/org";
 import { revalidatePath } from "next/cache";
-import type { DomainUser } from "@/lib/db/types";
 
 import {
   createNextSessionCookie,
@@ -13,15 +13,20 @@ import {
   createSessionCookieServer,
   setNextServerSession,
 } from "@tern-secure/nextjs/admin";
-import { listUsersByDomainSlug, getSlugByUserId } from "@/lib/db/queries_v2";
 import { publishSwitchProvisioning } from "@/utils/RestPubSub";
 import type { PbxDomain, SwitchStatus } from "@/lib/provisioning";
 
 export async function addExtension(formData: FormData) {
   const extension = formData.get("extension") as string;
   const password = formData.get("password") as string;
-  const domain_uuid = formData.get("domain_uuid") as string;
   const user_context = formData.get("user_context") as string;
+
+  // The organization comes from the host (VGT-14), never from the form.
+  const org = await getCurrentOrg();
+  if (!org) {
+    return { success: false, error: "Organization not found" };
+  }
+  const domain_uuid = org.id;
 
   try {
     const newExtension = await prisma.pbx_extensions.create({
@@ -48,7 +53,7 @@ export async function addExtension(formData: FormData) {
       },
     });
 
-    revalidatePath("/dashboard/accounts/extensions");
+    revalidatePath("/accounts/extensions");
     return { success: true, data: newExtension };
   } catch (error) {
     console.error("Error adding extension:", error);
@@ -66,7 +71,8 @@ interface OnboardingInput {
 
 interface OnboardingResult {
   success: boolean;
-  slug?: string;
+  /** Web label of the new organization; its host is orgOrigin(portalName). */
+  portalName?: string;
   error?: {
     message: string;
     code?: number;
@@ -186,7 +192,7 @@ export async function completeOnboarding(
 
     return {
       success: true,
-      slug: label,
+      portalName: label,
       data: {
         tenant: {
           id: input.tenantId,
@@ -221,66 +227,31 @@ export async function completeOnboarding(
   }
 }
 
-export async function validateSlug(slug: string): Promise<boolean> {
-  try {
-    const subscription = await prisma.subscription.findUnique({
-      where: { slug },
-      select: { id: true },
-    });
-
-    return !!subscription;
-  } catch (error) {
-    console.error("Error validating slug:", error);
-    return false;
-  }
-}
-
-export async function listUsersByDomain(slug: string): Promise<DomainUser[]> {
-  try {
-    return await listUsersByDomainSlug(slug);
-  } catch (error) {
-    console.error("Error listing users by domain:", error);
-    return [];
-  }
-}
-
-export async function getUserSlug(uid: string): Promise<string | null> {
-  try {
-    return await getSlugByUserId(uid);
-  } catch (error) {
-    console.error("Error getting user slug:", error);
-    return null;
-  }
-}
-
 /**
- * Get provisioning status for a domain by slug
+ * Provisioning status of the organization resolved from the host (VGT-14).
  */
-export async function getProvisioningStatus(
-  slug: string,
-): Promise<PbxDomain | null> {
+export async function getProvisioningStatus(): Promise<PbxDomain | null> {
   try {
-    const subscription = await prisma.subscription.findUnique({
-      where: { slug },
-      select: {
-        domainId: true,
-        pbx_domain: {
-          select: {
-            id: true,
-            name: true,
-            homeSwitch: true,
-            switchStatus: true,
-            ipAddress: true,
-          },
-        },
-      },
-    });
-
-    if (!subscription?.pbx_domain) {
+    const org = await getCurrentOrg();
+    if (!org) {
       return null;
     }
 
-    const domain = subscription.pbx_domain;
+    const domain = await prisma.pbx_domains.findUnique({
+      where: { id: org.id },
+      select: {
+        id: true,
+        name: true,
+        homeSwitch: true,
+        switchStatus: true,
+        ipAddress: true,
+      },
+    });
+
+    if (!domain) {
+      return null;
+    }
+
     return {
       id: domain.id,
       domainName: domain.name,
@@ -295,38 +266,30 @@ export async function getProvisioningStatus(
 }
 
 /**
- * Trigger provisioning (or re-provisioning) for a domain
- * Used when status is failed or for manual retry
+ * Trigger provisioning (or re-provisioning) for the organization resolved from
+ * the host (VGT-14). Used when status is failed or for manual retry.
  */
-export async function triggerProvisioning(
-  domainId: string,
-): Promise<{ success: boolean; error?: string }> {
+export async function triggerProvisioning(): Promise<{
+  success: boolean;
+  error?: string;
+}> {
   try {
-    // Get domain and subscription info
-    const domain = await prisma.pbx_domains.findUnique({
-      where: { id: domainId },
-      select: {
-        id: true,
-        subscription: {
-          select: { slug: true },
-        },
-      },
-    });
-
-    if (!domain || !domain.subscription) {
+    const org = await getCurrentOrg();
+    if (!org) {
       return { success: false, error: "Domain not found" };
     }
 
     // Update status to pending
     await prisma.pbx_domains.update({
-      where: { id: domainId },
+      where: { id: org.id },
       data: { switchStatus: "pending" },
     });
 
-    // Publish provisioning message
+    // Publish provisioning message. `slug` carries the web label for the
+    // provisioning service; it is not used for routing.
     await publishSwitchProvisioning({
-      domainId: domain.id,
-      slug: domain.subscription.slug,
+      domainId: org.id,
+      slug: org.portalName,
       tenantId: "", // tenantId will be resolved by Cloud Run if needed
     });
 

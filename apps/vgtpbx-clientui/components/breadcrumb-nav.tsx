@@ -61,7 +61,7 @@ export function BreadcrumbNav() {
     const breadcrumbs = React.useMemo(() => {
         const pathSegments = pathname.split("/").filter(Boolean)
         if (pathSegments.length === 0) {
-          return [{ name: "Dashboard", href: "/dashboard", hasOwnPage: true }]
+          return [{ name: "Dashboard", href: "/", hasOwnPage: true }]
         }
         return pathSegments.map((segment, index) => {
           const href = `/${pathSegments.slice(0, index + 1).join("/")}`

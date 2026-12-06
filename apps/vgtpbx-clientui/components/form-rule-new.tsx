@@ -55,7 +55,7 @@ export function NewRuleForm() {
 
       toast.success("The inbound rule has been created successfully.")
 
-      router.push("/dashboard/dialplan/inboundrule")
+      router.push("/dialplan/inboundrule")
     } catch (error) {
       toast.error("Failed to create the rule. Please try again.")
     } finally {
@@ -66,7 +66,7 @@ export function NewRuleForm() {
   return (
     <div className="space-y-6">
       <Button variant="outline" size="sm" asChild className="mb-6">
-        <Link href="/dashboard/dialplan/inboundrule">
+        <Link href="/dialplan/inboundrule">
           <ArrowLeft className="mr-2 h-4 w-4" />
           Back to Inbound Rules
         </Link>
@@ -147,7 +147,7 @@ export function NewRuleForm() {
 
           <Card className="mt-6">
             <CardFooter className="flex justify-between p-6">
-              <Button type="button" variant="outline" onClick={() => router.push("/dashboard/dialplan/inbound")}>
+              <Button type="button" variant="outline" onClick={() => router.push("/dialplan/inboundrule")}>
                 Cancel
               </Button>
               <Button type="submit" disabled={isSubmitting}>

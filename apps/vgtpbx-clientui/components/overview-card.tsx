@@ -399,12 +399,12 @@ export function QuickAccessCard() {
       <CardContent>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
           {[
-            { name: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
-            { name: "Extensions", icon: Phone, href: "/dashboard/pbx/extensions" },
-            { name: "Ring Groups", icon: Users, href: "/dashboard/pbx/ring-groups" },
-            { name: "Call Routing", icon: PhoneForwarded, href: "/dashboard/pbx/call-routing" },
-            { name: "Call History", icon: PhoneIncoming, href: "/dashboard/reports/call-history" },
-            { name: "System Settings", icon: Settings, href: "/dashboard/system/settings" },
+            { name: "Dashboard", icon: LayoutDashboard, href: "/" },
+            { name: "Extensions", icon: Phone, href: "/pbx/extensions" },
+            { name: "Ring Groups", icon: Users, href: "/pbx/ring-groups" },
+            { name: "Call Routing", icon: PhoneForwarded, href: "/pbx/call-routing" },
+            { name: "Call History", icon: PhoneIncoming, href: "/reports/call-history" },
+            { name: "System Settings", icon: Settings, href: "/system/settings" },
           ].map((module) => (
             <Button
               key={module.name}

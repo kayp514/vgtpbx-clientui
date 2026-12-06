@@ -39,7 +39,7 @@ export function SimplifiedSubscriptionCard({ plan }: SimplifiedSubscriptionCardP
             </p>
           </div>
           <Button asChild>
-            <Link href="/dashboard/settings/billing">
+            <Link href="/settings/billing">
               <CreditCard className="mr-2 h-4 w-4" />
               Manage Billing & Subscription
             </Link>
@@ -50,7 +50,7 @@ export function SimplifiedSubscriptionCard({ plan }: SimplifiedSubscriptionCardP
           <div className="flex justify-between items-center mb-2">
             <h4 className="font-medium">Key Features</h4>
             <Button variant="link" size="sm" className="h-auto p-0" asChild>
-              <Link href="/dashboard/settings/billing">
+              <Link href="/settings/billing">
                 View all features
                 <ArrowRight className="ml-1 h-3.5 w-3.5" />
               </Link>

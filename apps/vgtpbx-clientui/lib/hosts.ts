@@ -17,3 +17,12 @@ export const AUTH_ORIGIN = `https://auth.${ROOT_DOMAIN}${AUTH_PORT ? `:${AUTH_PO
  * Passed as `cookies.domain` in lib/auth.ts (supported since TernSecure canary v20261205173042, TAS-8).
  */
 export const SESSION_COOKIE_DOMAIN = `.${ROOT_DOMAIN}`;
+
+/**
+ * Origin of an organization's web host, built from `pbx_domains.portalName` and
+ * ROOT_DOMAIN, never from `pbx_domains.name`: for example
+ * `https://acme.app.localhost:3000`. Pass the development port when there is one.
+ */
+export function orgOrigin(portalName: string, port?: string): string {
+  return `https://${portalName}.${ROOT_DOMAIN}${port ? `:${port}` : ""}`;
+}

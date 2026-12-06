@@ -67,7 +67,7 @@ export function GatewayDetails({ gatewayId }: GatewayDetailsProps) {
   }, [gatewayId])
 
   const handleEditGateway = () => {
-    router.push(`/dashboard/siptrunks/gateways/${gatewayId}/edit`)
+    router.push(`/siptrunks/gateways/${gatewayId}/edit`)
   }
 
   const handleDeleteGateway = async () => {
@@ -78,7 +78,7 @@ export function GatewayDetails({ gatewayId }: GatewayDetailsProps) {
 
       toast.success("The gateway has been deleted successfully.")
 
-      router.push("/dashboard/siptrunks/gateways")
+      router.push("/siptrunks/gateways")
     } catch (error) {
       console.error("Error deleting gateway:", error)
       toast.error("Failed to delete gateway. Please try again.")
@@ -127,7 +127,7 @@ export function GatewayDetails({ gatewayId }: GatewayDetailsProps) {
             <p className="text-sm text-muted-foreground">
               The gateway you're looking for doesn't exist or has been deleted.
             </p>
-            <Button className="mt-4" onClick={() => router.push("/dashboard/siptrunks/gateways")}>
+            <Button className="mt-4" onClick={() => router.push("/siptrunks/gateways")}>
               Back to Gateways
             </Button>
           </div>
