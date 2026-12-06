@@ -1,14 +1,3 @@
-// Organization labels and host parsing (VGT-14).
-//
-// An organization's web host is `<portalName>.<ROOT_DOMAIN>`, for example
-// `acme.app.localhost` in development and `acme.app.ternsecure.com` in
-// production. `portalName` holds only the label (`acme`). The host is never
-// stored. `pbx_domains.name` is the SIP domain and is never read here.
-// Spike: https://lifesprintcare.atlassian.net/wiki/spaces/ICII/pages/18972712
-//
-// No server-only imports: the proxy, server actions and client components all
-// use this file.
-
 import { ROOT_DOMAIN } from "@/lib/hosts";
 
 /**
