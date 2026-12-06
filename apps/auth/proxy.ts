@@ -1,4 +1,5 @@
 import { ternSecureProxy, createRouteMatcher } from '@tern-secure/nextjs/server';
+import { authCookies } from '@/lib/auth';
 
 const publicPaths = createRouteMatcher([
     "/sign-in",
@@ -21,5 +22,6 @@ export default ternSecureProxy(async (auth, request) => {
         await auth.protect();
     }
 }, {
-    session: { maxAge: '90 minutes' }
+    session: { maxAge: '90 minutes' },
+    cookies: authCookies,
 });
