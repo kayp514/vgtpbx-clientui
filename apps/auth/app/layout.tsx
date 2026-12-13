@@ -40,6 +40,9 @@ export default function RootLayout({
             persistence="browserCookie"
             apiUrl={AUTH_ORIGIN}
             requiresVerification={false}
+            // TAS-9: SignIn/SignUp read the tenant from `?org_id=`, set by the
+            // customer app's proxy (VGT-56). Ignored if a static tenantId is set.
+            tenantIdParam="org_id"
           >
             {children}
           </TernSecureProvider>
