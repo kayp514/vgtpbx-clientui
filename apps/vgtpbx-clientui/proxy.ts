@@ -60,9 +60,7 @@ export default ternSecureProxy(async (auth, request) => {
     }
 
     if (!publicPaths(request)) {
-        await auth.protect((require) => {
-            return require({ admin: true });
-        });
+        await auth.protect();
     }
 
     return NextResponse.next({ request: { headers: requestHeaders } });
