@@ -1,0 +1,33 @@
+# Session template: VGT coordinator with vgtpbx and the TernSecure auth repo mounted.
+# ${...} values are filled in by envsubst at run time. Never write real values here.
+#
+#   cd infra/managed-agents
+#   export AGENT_ID=$(terraform output -raw vgt_agent_id)
+#   export ENV_ID=$(terraform output -raw environment_id)
+#   export VAULT_ID=$(terraform output -raw vault_id)
+#   export GITHUB_REPO_TOKEN=github_pat_...      # owner: kayp514 (vgtpbx)
+#   export TERNSECURE_REPO_TOKEN=github_pat_...  # owner: TernSecure org (auth)
+#   SID=$(envsubst '$AGENT_ID $ENV_ID $VAULT_ID $GITHUB_REPO_TOKEN $TERNSECURE_REPO_TOKEN' < sessions/vgtpbx.yaml \
+#         | ant beta:sessions create --transform id -r)
+#   ant beta:sessions connect "$SID"
+
+agent: ${AGENT_ID}
+environment_id: ${ENV_ID}
+vault_ids: [${VAULT_ID}]
+title: VGT-61 vgtpbx run
+
+# Hard spend cap in US cents ("1000" = $10). Can be changed later, not added.
+budget:
+  type: limit
+  max_list_cost: { amount: "1000", currency: USD }
+
+resources:
+  - type: github_repository
+    url: https://github.com/kayp514/vgtpbx-clientui
+    mount_path: /workspace/vgtpbx
+    authorization_token: ${GITHUB_REPO_TOKEN}
+
+  - type: github_repository
+    url: https://github.com/TernSecure/auth
+    mount_path: /workspace/ternsecure
+    authorization_token: ${TERNSECURE_REPO_TOKEN}

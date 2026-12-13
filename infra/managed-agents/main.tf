@@ -19,10 +19,6 @@ variable "model_id" {
   default = "claude-opus-5-5"
 }
 
-# GitHub token the GitHub MCP server uses (opening PRs). Ephemeral: never
-# written to state or saved plans. Supply it on every plan/apply with
-# TF_VAR_github_mcp_token. This is not the repo clone token, which is passed
-# on the `github_repository` session resources at session creation.
 variable "github_mcp_token" {
   type      = string
   sensitive = true
@@ -30,6 +26,17 @@ variable "github_mcp_token" {
 }
 
 variable "github_mcp_token_version" {
+  type    = number
+  default = 1
+}
+
+variable "ternsecure_github_token" {
+  type      = string
+  sensitive = true
+  ephemeral = true
+}
+
+variable "ternsecure_github_token_version" {
   type    = number
   default = 1
 }
@@ -97,6 +104,9 @@ resource "anthropic_beta_environment" "vgt" {
         limited = {
           allow_package_managers = true
           allow_mcp_servers      = true
+          # The sandbox must reach the host too; the credential's allowed_hosts
+          # only decides where the secret is substituted.
+          allowed_hosts = ["api.github.com"]
         }
       }
     }
@@ -116,6 +126,22 @@ resource "anthropic_beta_vault_credential" "github" {
       mcp_server_url   = local.github_mcp_url
       token_wo         = var.github_mcp_token
       token_wo_version = var.github_mcp_token_version
+    }
+  }
+}
+
+resource "anthropic_beta_vault_credential" "ternsecure_github" {
+  vault_id     = anthropic_beta_vault.vgt.id
+  display_name = "TernSecure GitHub REST"
+  auth = {
+    environment_variable = {
+      secret_name             = "TERNSECURE_GITHUB_TOKEN"
+      secret_value_wo         = var.ternsecure_github_token
+      secret_value_wo_version = var.ternsecure_github_token_version
+      networking = {
+        limited = { allowed_hosts = ["api.github.com"] }
+      }
+      injection_location = { header = true }
     }
   }
 }
