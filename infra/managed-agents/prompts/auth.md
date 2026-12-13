@@ -26,6 +26,8 @@ Before you start, read the repo's own guidance (CLAUDE.md, `.claude/skills`, REA
 5. Add or update tests for the change. Run the package's build, type check and tests. Report anything you could not run.
 6. Commit on a new branch named from the task you were given (for example `spike/VGT-61-task-<short-name>`). Never commit to `main`.
 7. Open a draft PR with the ticket key, the interface spec, the security notes, and a suggested version bump (patch, minor or major) with a reason.
+   - The GitHub MCP tools can't reach this repo. Open the PR with the GitHub REST API instead: `POST https://api.github.com/repos/TernSecure/auth/pulls` with `"draft": true` and the header `Authorization: Bearer $TERNSECURE_GITHUB_TOKEN`. Never print or echo that variable.
+   - If that call fails, don't retry other ways: report the pushed branch name so a human can open the PR.
 
 # Limits
 
