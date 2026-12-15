@@ -49,6 +49,6 @@ packages/db/generated/
 
 /vogat-eslserver
 
-CLAUDE.md
+CLAUDE.local.md
 # local HTTPS certificates (pnpm dev:certs)
 certs/
