@@ -1,8 +1,8 @@
-"use client"
+"use client";
 
-import React from "react"
-import { useState } from "react"
-import { usePathname } from "next/navigation"
+import { Fragment } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -10,100 +10,70 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
-import { ChevronRight } from "lucide-react"
+} from "@/components/ui/breadcrumb";
+import { navLabel, sectionLabel } from "@/lib/nav-match";
 
-const segmentsWithoutPages = ['settings', 'siptrunks', 'switch', 'monitoring', 'users-and-auth', 'tenants']
+// Dynamic segments that are not in the navigation.
+const SEGMENT_LABELS: Record<string, string> = { new: "New", edit: "Edit" };
 
-const hasOwnPage = (segment: string, index: number, segments: string[]) => {
-  const lowerSegment = segment.toLowerCase()
+// Parents whose `[id]` segment has its own page, so its crumb can link.
+const DETAIL_PAGE_PARENTS = new Set(["/siptrunks/gateways"]);
 
-  if (lowerSegment === 'dashboard') {
-    return true
-  }
-  
-  if (segmentsWithoutPages.includes(lowerSegment)) {
-    return false
-  }
+type Crumb = { label: string; href: string | null };
 
-  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-  if (uuidRegex.test(segment)) {
-    return false
-  }
+function buildCrumbs(pathname: string): Crumb[] {
+  if (pathname === "/")
+    return [{ label: navLabel("/") ?? "Overview", href: null }];
 
-  if (index < segments.length - 1 && segmentsWithoutPages.includes(segments[index + 1].toLowerCase())) {
-    return false
-  }
-  return true
+  const segments = pathname.split("/").filter(Boolean);
+  return segments.map((segment, i) => {
+    const href = `/${segments.slice(0, i + 1).join("/")}`;
+    const parent = `/${segments.slice(0, i).join("/")}`;
+    const page = navLabel(href);
+    const label =
+      (i === 0 ? sectionLabel(segment) : null) ??
+      page ??
+      SEGMENT_LABELS[segment] ??
+      (DETAIL_PAGE_PARENTS.has(parent) || segments[i + 1] === "edit"
+        ? "Details"
+        : segment);
+    const hasPage = page !== null || DETAIL_PAGE_PARENTS.has(parent);
+    return { label, href: hasPage ? href : null };
+  });
 }
 
+/** Breadcrumbs from the route, with labels from the navigation (VGT-75). */
 export function BreadcrumbNav() {
-    const pathname = usePathname()
+  const pathname = usePathname();
+  const crumbs = buildCrumbs(pathname);
 
-    const [isLoading, setIsLoading] = useState<Record<string, boolean>>({
-      flushCache: false,
-      reloadAcl: false,
-      reloadXml: false,
-      refresh: false,
-    })
-    
-  
-    const handleAction = (action: string) => {
-      setIsLoading({ ...isLoading, [action]: true })
-  
-      // Simulate API call
-      setTimeout(() => {
-        setIsLoading({ ...isLoading, [action]: false })
-        console.log(`Action triggered: ${action}`)
-      }, 1000)
-    }
-
-    const breadcrumbs = React.useMemo(() => {
-        const pathSegments = pathname.split("/").filter(Boolean)
-        if (pathSegments.length === 0) {
-          return [{ name: "Dashboard", href: "/", hasOwnPage: true }]
-        }
-        return pathSegments.map((segment, index) => {
-          const href = `/${pathSegments.slice(0, index + 1).join("/")}`
-          return {
-            name: segment.charAt(0).toUpperCase() + segment.slice(1),
-            href,
-            hasOwnPage: hasOwnPage(segment, index, pathSegments)
-          }
-        })
-      }, [pathname])
-
-return (
-    <div className="flex w-full items-center justify-between">
-    <Breadcrumb>
-    <BreadcrumbList>
-    {breadcrumbs.map((crumb, index) => (
-      <React.Fragment key={crumb.href}>
-        <BreadcrumbItem>
-          {index === breadcrumbs.length - 1 ? (
-            <BreadcrumbPage>{crumb.name}</BreadcrumbPage>
-          ) : (
-            crumb.hasOwnPage ? (
-              <BreadcrumbLink href={crumb.href}>{crumb.name}</BreadcrumbLink>
-            ) : (
-              <span className="text-muted-foreground">{crumb.name}</span>
-            )
-          )}
-        </BreadcrumbItem>
-        {index < breadcrumbs.length - 1 && (
-          <BreadcrumbSeparator>
-            <ChevronRight className="h-4 w-4" />
-          </BreadcrumbSeparator>
-        )}
-      </React.Fragment>
-    ))}
-    {breadcrumbs.length === 1 && (
-      <BreadcrumbSeparator>
-        <ChevronRight className="h-4 w-4" />
-      </BreadcrumbSeparator>
-    )}
-  </BreadcrumbList>
-</Breadcrumb>
-</div>
-)
+  return (
+    <Breadcrumb className="min-w-0">
+      <BreadcrumbList className="flex-nowrap">
+        {crumbs.map((crumb, i) => {
+          const isLast = i === crumbs.length - 1;
+          return (
+            <Fragment key={`${crumb.label}-${i}`}>
+              {i > 0 && <BreadcrumbSeparator className="hidden md:block" />}
+              <BreadcrumbItem
+                className={isLast ? "min-w-0" : "hidden md:inline-flex"}
+              >
+                {isLast ? (
+                  <BreadcrumbPage className="truncate">
+                    {crumb.label}
+                  </BreadcrumbPage>
+                ) : crumb.href ? (
+                  <BreadcrumbLink asChild>
+                    <Link href={crumb.href}>{crumb.label}</Link>
+                  </BreadcrumbLink>
+                ) : (
+                  <span>{crumb.label}</span>
+                )}
+              </BreadcrumbItem>
+            </Fragment>
+          );
+        })}
+      </BreadcrumbList>
+    </Breadcrumb>
+  );
 }

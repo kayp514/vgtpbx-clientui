@@ -27,6 +27,8 @@ export type NavItem = {
   section?: string
   roles?: UserRole[]
   permission?: string
+  /** No page yet: shown disabled with a "Soon" badge (VGT-83). */
+  comingSoon?: boolean
 }
 
 export function getNavigation(): NavItem[] {
@@ -90,6 +92,7 @@ export function getNavigation(): NavItem[] {
         {
           name: "Outbound Rules",
           href: "/dialplan/outboundrule",
+          comingSoon: true,
           icon: FileText,
           roles: ["admin", "superuser"],
           permission: "dialplan.outbound",
@@ -108,6 +111,7 @@ export function getNavigation(): NavItem[] {
         {
           name: "Ring Groups",
           href: "/voice/ring-groups",
+          comingSoon: true,
           icon: Users,
           roles: ["admin", "superuser", "member"],
           permission: "voice.ring_groups",
@@ -115,6 +119,7 @@ export function getNavigation(): NavItem[] {
         {
           name: "Call Queues",
           href: "/voice/queues",
+          comingSoon: true,
           icon: PhoneCall,
           roles: ["admin", "superuser", "member"],
           permission: "voice.queues",
@@ -122,6 +127,7 @@ export function getNavigation(): NavItem[] {
         {
           name: "Time Conditions",
           href: "/voice/time-conditions",
+          comingSoon: true,
           icon: Clock,
           roles: ["admin", "superuser"],
           permission: "voice.time_conditions",
@@ -129,6 +135,7 @@ export function getNavigation(): NavItem[] {
         {
           name: "IVR Menus",
           href: "/voice/ivr",
+          comingSoon: true,
           icon: GitFork,
           roles: ["admin", "superuser"],
           permission: "voice.ivr",
@@ -136,6 +143,7 @@ export function getNavigation(): NavItem[] {
         {
           name: "Voicemail",
           href: "/voice/voicemail",
+          comingSoon: true,
           icon: Voicemail,
           roles: ["admin", "superuser", "member"],
           permission: "voice.voicemail",
@@ -154,6 +162,7 @@ export function getNavigation(): NavItem[] {
         {
           name: "SMS",
           href: "/messaging/sms",
+          comingSoon: true,
           icon: MessageSquare,
           roles: ["admin", "superuser", "member"],
           permission: "messaging.sms",
@@ -161,6 +170,7 @@ export function getNavigation(): NavItem[] {
         {
           name: "Chat",
           href: "/messaging/chat",
+          comingSoon: true,
           icon: MessageSquare,
           roles: ["admin", "superuser", "member"],
           permission: "messaging.chat",
@@ -168,6 +178,7 @@ export function getNavigation(): NavItem[] {
         {
           name: "Templates",
           href: "/messaging/templates",
+          comingSoon: true,
           icon: MessageSquare,
           roles: ["admin", "superuser"],
           permission: "messaging.templates",
@@ -211,6 +222,7 @@ export function getNavigation(): NavItem[] {
         {
           name: "Call History",
           href: "/reports/call-history",
+          comingSoon: true,
           icon: BarChart3,
           roles: ["admin", "superuser", "member"],
           permission: "reports.call_history",
@@ -218,6 +230,7 @@ export function getNavigation(): NavItem[] {
         {
           name: "Call Analytics",
           href: "/reports/analytics",
+          comingSoon: true,
           icon: BarChart3,
           roles: ["admin", "superuser"],
           permission: "reports.analytics",
@@ -225,6 +238,7 @@ export function getNavigation(): NavItem[] {
         {
           name: "Usage Reports",
           href: "/reports/usage",
+          comingSoon: true,
           icon: BarChart3,
           roles: ["admin", "superuser"],
           permission: "reports.usage",
@@ -275,6 +289,7 @@ export function getNavigation(): NavItem[] {
         {
           name: "Active Channels",
           href: "/switch/channels",
+          comingSoon: true,
           icon: Phone,
           roles: ["admin", "superuser"],
           permission: "switch.channels",
@@ -282,6 +297,7 @@ export function getNavigation(): NavItem[] {
         {
           name: "Registrations",
           href: "/switch/registrations",
+          comingSoon: true,
           icon: Users,
           roles: ["admin", "superuser"],
           permission: "switch.registrations",
@@ -289,6 +305,7 @@ export function getNavigation(): NavItem[] {
         {
           name: "Calls",
           href: "/switch/calls",
+          comingSoon: true,
           icon: PhoneCall,
           roles: ["admin", "superuser"],
           permission: "switch.calls",
