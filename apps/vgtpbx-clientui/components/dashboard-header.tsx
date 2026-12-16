@@ -3,9 +3,7 @@
 import { useState } from "react";
 import { BreadcrumbNav } from "@/components/breadcrumb-nav";
 import { cn } from "@/lib/utils";
-import { MobileNav } from "@/components/mobile-nav";
 import { ModeToggle } from "@/components/mode-toggle";
-import { ProvisioningStatusIndicator } from "@/components/provisioning-status-indicator";
 import { ProvisioningStatusIndicatorNew } from "./provisioning-status-indicator-new";
 import {
   FlushCacheButton,
@@ -14,15 +12,19 @@ import {
   RefreshButton,
 } from "@/components/switch-control-button";
 import { Separator } from "@/components/ui/separator";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import { UserMenu } from "@/components/user-menu";
+import type { ShellUser } from "@/components/app-shell";
 import { toast } from "sonner";
 
 interface HeaderProps {
   className?: string;
+  user: ShellUser | null;
 }
 
 type ActionType = "flushCache" | "reloadAcl" | "reloadXml" | "refresh";
 
-export function Header({ className }: HeaderProps) {
+export function Header({ className, user }: HeaderProps) {
   const [isLoading, setIsLoading] = useState({
     flushCache: false,
     reloadAcl: false,
@@ -57,23 +59,23 @@ export function Header({ className }: HeaderProps) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background/95 px-4 md:px-6 backdrop-blur supports-[backdrop-filter]:bg-background/60",
+        "sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60",
         className
       )}
     >
-      <MobileNav />
+      <SidebarTrigger className="-ml-1" />
+      <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
 
-      <div className="flex flex-1 items-center gap-4">
+      <div className="flex min-w-0 flex-1 items-center">
         <BreadcrumbNav />
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         <ProvisioningStatusIndicatorNew />
-        <ProvisioningStatusIndicator />
 
-        <Separator orientation="vertical" className="h-6 hidden sm:block" />
-
-        <div className="flex items-center gap-1 md:gap-2">
+        {/* Switch actions: desktop only, the header has no room on a phone. */}
+        <div className="hidden items-center gap-2 md:flex">
+          <Separator orientation="vertical" className="data-[orientation=vertical]:h-6" />
           <FlushCacheButton
             isLoading={isLoading.flushCache}
             onClick={() => handleAction("flushCache")}
@@ -90,11 +92,11 @@ export function Header({ className }: HeaderProps) {
             isLoading={isLoading.refresh}
             onClick={() => handleAction("refresh")}
           />
+          <Separator orientation="vertical" className="data-[orientation=vertical]:h-6" />
         </div>
 
-        <Separator orientation="vertical" className="h-6 hidden sm:block" />
-
         <ModeToggle />
+        {user && <UserMenu user={user} />}
       </div>
     </header>
   );

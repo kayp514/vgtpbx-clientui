@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@tern-secure/nextjs/server";
 import { Onboarding } from "@/components/onboard";
 import { getPortalNameByUserId } from "@/lib/db/queries_v2";
-import { orgOrigin } from "@/lib/hosts";
+import { hostPort, orgOrigin } from "@/lib/hosts";
 
 export default async function OnboardingPage() {
   const { userId, sessionClaims, redirectToSignIn } = await auth();
@@ -16,7 +16,7 @@ export default async function OnboardingPage() {
   // organization's host, keeping the development port if there is one.
   const portalName = await getPortalNameByUserId(userId);
   if (portalName) {
-    const port = (await headers()).get("host")?.match(/:(\d+)$/)?.[1];
+    const port = hostPort((await headers()).get("host"));
     redirect(`${orgOrigin(portalName, port)}/`);
   }
 

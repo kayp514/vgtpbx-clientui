@@ -19,6 +19,14 @@ export const AUTH_ORIGIN = `https://auth.${ROOT_DOMAIN}${AUTH_PORT ? `:${AUTH_PO
 export const SESSION_COOKIE_DOMAIN = `.${ROOT_DOMAIN}`;
 
 /**
+ * Port of a `Host` header (`acme.app.localhost:3000` → `"3000"`), or undefined.
+ * Development hosts carry one; keep it when building another host's URL.
+ */
+export function hostPort(host: string | null | undefined): string | undefined {
+  return host?.match(/:(\d+)$/)?.[1];
+}
+
+/**
  * Origin of an organization's web host, built from `pbx_domains.portalName` and
  * ROOT_DOMAIN, never from `pbx_domains.name`: for example
  * `https://acme.app.localhost:3000`. Pass the development port when there is one.
