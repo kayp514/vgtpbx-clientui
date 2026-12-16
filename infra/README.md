@@ -1,7 +1,5 @@
 # infra
 
-> **Spike VGT-61, do not merge.**
-
 Terraform for the Claude Managed Agents spike: one environment, the VGT coordinator agent and its auth subagent, working across vgtpbx and the TernSecure auth package. See [VGT-61](https://lifesprintcare.atlassian.net/browse/VGT-61).
 
 `infra/` is not a workspace package. Keep it out of `pnpm-workspace.yaml` and the Turborepo pipeline.
