@@ -7,13 +7,14 @@ import { ORG_HEADER, encodeOrg } from '@/lib/org-header';
 import { getOrgByHost } from '@/lib/org-host';
 
 const publicPaths = createRouteMatcher([
-    "/sign-in",
-    "/sign-up",
     "/unauthorized",
     "/api/auth/(.*)",
     "/__/auth/(.*)",
     "/__/firebase/(.*)",
 ]);
+
+// Sign-in and sign-up live on the auth app (VGT-21); these paths only redirect there.
+const authPages = createRouteMatcher(["/sign-in(.*)", "/sign-up(.*)"]);
 
 // Skips only the host → organization lookup, not auth.protect. Machines
 // (FreeSWITCH, Cloud Run) call these on an IP or internal host, which is not
@@ -49,6 +50,12 @@ export default ternSecureProxy(async (auth, request) => {
                 notFound();
             }
             requestHeaders.set(ORG_HEADER, encodeOrg(org));
+        }
+        if (authPages(request)) {
+            const isSignUp = request.nextUrl.pathname.startsWith('/sign-up');
+            return NextResponse.redirect(
+                isSignUp ? authSignUpUrl() : orgSignInUrl(org?.firebaseTenantId ?? null),
+            );
         }
         // The bare root domain has no organization pages: `/` goes to onboarding
         // (VGT-19). The organization pages there show the not-found page.
@@ -95,8 +102,15 @@ export default ternSecureProxy(async (auth, request) => {
 });
 
 /** The auth app's sign-in URL with the organization's tenant as `org_id` (VGT-56). */
-function orgSignInUrl(firebaseTenantId: string): string {
-    const url = new URL(process.env.NEXT_PUBLIC_SIGN_IN_URL || `${AUTH_ORIGIN}/sign-in`);
-    url.searchParams.set('org_id', firebaseTenantId);
+function orgSignInUrl(firebaseTenantId: string | null): string {
+    const url = new URL(process.env.NEXT_PUBLIC_SIGN_IN_URL || '/sign-in', AUTH_ORIGIN);
+    if (firebaseTenantId) {
+        url.searchParams.set('org_id', firebaseTenantId);
+    }
     return url.toString();
+}
+
+/** The auth app's sign-up URL. A relative env value resolves against the auth app. */
+function authSignUpUrl(): string {
+    return new URL(process.env.NEXT_PUBLIC_SIGN_UP_URL || '/sign-up', AUTH_ORIGIN).toString();
 }

@@ -22,7 +22,7 @@ Target design (spike section 5):
 
 Current state, still to change:
 
-- `app/sign-in`, `app/sign-up` and `app/api/auth` still exist here (VGT-21 removes them).
+- `app/api/auth` still exists here (VGT-21). `/sign-in` and `/sign-up` only redirect to the auth app.
 - `proxy.ts` requires the admin claim on every path that isn't public (VGT-55 replaces it with the access check).
 - `proxy.ts` does not exclude `/api/v1/xmlhandler` and `/api/v1/httpapihandler` yet, so the switch's requests go through `auth.protect()`. Fix this together with VGT-55.
 
