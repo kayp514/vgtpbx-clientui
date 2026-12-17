@@ -1,5 +1,5 @@
-import prisma from '@vgtpbx/db'
-import type { pbx_extensions } from '@vgtpbx/db/types'
+import prisma from '@vogat/db'
+import type { pbx_extensions } from '@vogat/db/types'
 
 /**
  * Extension returned to the FreeSWITCH directory handler, with the SIP domain

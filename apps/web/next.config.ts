@@ -2,7 +2,7 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@vgtpbx/db"],
+  transpilePackages: ["@vogat/db"],
   async rewrites() {
     return [
       {

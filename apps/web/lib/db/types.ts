@@ -15,7 +15,7 @@ import type {
   pbx_sip_profile_settings,
   pbx_users,
   pbx_user_settings,
-} from '@vgtpbx/db/types';
+} from '@vogat/db/types';
 
 export interface PbxUserFull extends pbx_users {
   pbx_user_settings: PbxUserSettingFull[];

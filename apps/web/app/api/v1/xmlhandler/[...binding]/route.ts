@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { create } from 'xmlbuilder2'
-import prisma from '@vgtpbx/db'
+import prisma from '@vogat/db'
 import { getDirectoryExtension } from '@/lib/db/directory'
 import { getDialplanByContext, getSystemVariables } from '@/lib/db/dialplan'
 import { logToFreeswitchConsole } from '@/lib/switchLogger'

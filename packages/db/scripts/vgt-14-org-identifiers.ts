@@ -10,8 +10,8 @@
 // Run it BEFORE the migration 20261205222621_vgt_14_portal_name_required, which
 // makes portalName NOT NULL.
 //
-//   pnpm --filter @vgtpbx/db exec tsx scripts/vgt-14-org-identifiers.ts           # dry run
-//   pnpm --filter @vgtpbx/db exec tsx scripts/vgt-14-org-identifiers.ts --apply   # write
+//   pnpm --filter @vogat/db exec tsx scripts/vgt-14-org-identifiers.ts           # dry run
+//   pnpm --filter @vogat/db exec tsx scripts/vgt-14-org-identifiers.ts --apply   # write
 //
 // Not touched, on purpose:
 //   - pbx_xml_cdr and pbx_call_timeline: call history, left as it was (only counted).

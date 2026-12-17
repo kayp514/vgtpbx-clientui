@@ -1,6 +1,6 @@
 import { create } from 'xmlbuilder2'
-import prisma from '@vgtpbx/db'
-import type { Prisma, pbx_dialplan_defaults } from '@vgtpbx/db/types'
+import prisma from '@vogat/db'
+import type { Prisma, pbx_dialplan_defaults } from '@vogat/db/types'
 import { DatabaseError } from '@/lib/errors'
 
 // Columns returned by the dialplan lists. The display types below are derived

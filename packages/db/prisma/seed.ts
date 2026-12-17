@@ -1,15 +1,15 @@
 import { PrismaClient } from '../generated/client'
 import { sipDomainFor } from '../src/sip-domain'
-import { DOMAIN_DEFAULTS } from '../../../apps/vgtpbx-clientui/lib/db/types'
+import { DOMAIN_DEFAULTS } from '../../../apps/web/lib/db/types'
 import {
   defaultAccessControlNodes,
   defaultAccessControls,
   defaultSipProfilesFull
-} from '../../../apps/vgtpbx-clientui/lib/db/switch-data'
-import dialplanDefaultsData from '../../../apps/vgtpbx-clientui/lib/resources/pbx_dialplan_defaults.json'
-import varsDefaultsData from '../../../apps/vgtpbx-clientui/lib/resources/pbx_vars.json'
-import modulesDefaultsData from '../../../apps/vgtpbx-clientui/lib/resources/pbx_modules.json'
-import defaultSettingsData from '../../../apps/vgtpbx-clientui/lib/resources/pbx_default_settings.json'
+} from '../../../apps/web/lib/db/switch-data'
+import dialplanDefaultsData from '../../../apps/web/lib/resources/pbx_dialplan_defaults.json'
+import varsDefaultsData from '../../../apps/web/lib/resources/pbx_vars.json'
+import modulesDefaultsData from '../../../apps/web/lib/resources/pbx_modules.json'
+import defaultSettingsData from '../../../apps/web/lib/resources/pbx_default_settings.json'
 
 const prisma = new PrismaClient()
 

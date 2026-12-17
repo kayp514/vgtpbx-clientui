@@ -1,4 +1,4 @@
-# @vgtpbx/db
+# @vogat/db
 
 The shared database package: Prisma schema, migrations, seed and client for the one PBX database.
 
@@ -12,13 +12,13 @@ Install, Turborepo and repo conventions are in the [root README](../../README.md
 | `prisma/migrations/` | Migration history. Never edit a migration that has been applied. |
 | `prisma/seed.ts` | Development seed: roles, a default domain, switch defaults. Uses `upsert`, so it is safe to run again. |
 | `prisma.config.ts` | Prisma CLI config: schema and migrations paths, seed command, `DATABASE_URL`. |
-| `src/index.ts` | `import prisma, { createPrismaClient } from "@vgtpbx/db"`. Server-only (`server-only`). |
-| `src/types.ts` | `import type { pbx_users, Prisma } from "@vgtpbx/db/types"`. Generated model types only. |
+| `src/index.ts` | `import prisma, { createPrismaClient } from "@vogat/db"`. Server-only (`server-only`). |
+| `src/types.ts` | `import type { pbx_users, Prisma } from "@vogat/db/types"`. Generated model types only. |
 
 ## Who may use it
 
-- `apps/vgtpbx-clientui` (customer app), for runtime queries and types.
-- Later: the admin app, the ESL server, and the mobile app (types only, through `@vgtpbx/db/types`).
+- `apps/web` (customer app), for runtime queries and types.
+- Later: the admin app, the ESL server, and the mobile app (types only, through `@vogat/db/types`).
 - **Not `apps/auth`.** The auth app has no database access and must not depend on this package.
 
 ## Commands
@@ -26,10 +26,10 @@ Install, Turborepo and repo conventions are in the [root README](../../README.md
 Run them from the repo root:
 
 ```bash
-pnpm --filter @vgtpbx/db db:generate   # prisma generate, writes generated/client
-pnpm --filter @vgtpbx/db db:migrate    # prisma migrate dev
-pnpm --filter @vgtpbx/db db:seed       # prisma db seed (tsx prisma/seed.ts)
-pnpm --filter @vgtpbx/db typecheck     # tsc --noEmit
+pnpm --filter @vogat/db db:generate   # prisma generate, writes generated/client
+pnpm --filter @vogat/db db:migrate    # prisma migrate dev
+pnpm --filter @vogat/db db:seed       # prisma db seed (tsx prisma/seed.ts)
+pnpm --filter @vogat/db typecheck     # tsc --noEmit
 ```
 
 `pnpm turbo db:generate` from the root does the same as the first line. `build` and `typecheck` in the apps run it first.
@@ -57,10 +57,10 @@ There are two places, one for each kind of use:
 2. Create and apply the migration against your development database:
 
    ```bash
-   pnpm --filter @vgtpbx/db db:migrate --name vgt_<n>_short_description
+   pnpm --filter @vogat/db db:migrate --name vgt_<n>_short_description
    ```
 
 3. Commit the new folder under `prisma/migrations/` together with the schema change.
-4. If the change adds a required column or a new reference table, update `prisma/seed.ts` and run `db:seed` to check it. To test the seed from scratch, point `DATABASE_URL` at a throwaway local database and run `pnpm --filter @vgtpbx/db exec prisma migrate reset`. It drops every table, so never run it against a shared database.
+4. If the change adds a required column or a new reference table, update `prisma/seed.ts` and run `db:seed` to check it. To test the seed from scratch, point `DATABASE_URL` at a throwaway local database and run `pnpm --filter @vogat/db exec prisma migrate reset`. It drops every table, so never run it against a shared database.
 
 If `migrate dev` keeps proposing the same `ALTER` with no schema change, a `dbgenerated(...)` default probably does not match the form Postgres stores. Compare with `prisma migrate diff` and write the default the way Postgres prints it.

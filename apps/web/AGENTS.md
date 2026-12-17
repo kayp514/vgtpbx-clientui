@@ -1,4 +1,4 @@
-# Agent rules for @vgtpbx/clientui
+# Agent rules for @vogat/web
 
 ## Frontend
 
@@ -7,7 +7,7 @@
   No raw hex colors and no raw palette classes like `bg-blue-500`. Theme variables live in
   `app/globals.css`.
 - Add and compose components with the shadcn CLI, not hand-built markup. From the repo root,
-  pass the app directory: `pnpm dlx shadcn@latest <command> -c apps/vgtpbx-clientui`.
+  pass the app directory: `pnpm dlx shadcn@latest <command> -c apps/web`.
 - Auth screens (sign-in, sign-up, password reset) belong to TernSecure (TAS), not this app.
 
 ## Agent skills
