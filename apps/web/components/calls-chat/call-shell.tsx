@@ -9,20 +9,15 @@ import { cn } from "@/lib/utils"
 import type { UserData, Participant, CallSession, CallerInfo } from "@/app/(shell)/type"
 import { initializeCallSession } from "@/app/(shell)/type"
 import { Toaster } from "@/components/ui/sonner"
-import { CHAT_ENABLED } from "@/lib/flags"
 import { SIPInitializer } from "@/app/(shell)/SIPInitializer"
 
-export type ShellTab = "chat" | "calls" | "notifications"
-
 type ShellContextValue = {
-  activeTab: ShellTab
-  setActiveTab: (tab: ShellTab) => void
   startCall: (phoneNumber: string, callerInfo: CallerInfo, calleeInfo: CallerInfo) => Promise<void>
 }
 
 const ShellContext = createContext<ShellContextValue | null>(null)
 
-/** Tab state and call actions of the shell, for pages under app/(shell). */
+/** Call actions of the shell, for pages under app/(shell). */
 export function useShell(): ShellContextValue {
   const value = useContext(ShellContext)
   if (!value) throw new Error("useShell must be used inside CallShell")
@@ -42,7 +37,6 @@ interface CallShellProps {
  * navigations, so a call survives moving between `/` and `/admin`.
  */
 export function CallShell({ userData, showAdmin, children }: CallShellProps) {
-  const [activeTab, setActiveTab] = useState<ShellTab>(CHAT_ENABLED ? "chat" : "calls")
   const [currentCallerInfo, setCurrentCallerInfo] = useState<CallerInfo | null>(null)
   const [currentCalleeInfo, setCurrentCalleeInfo] = useState<CallerInfo | null>(null)
 
@@ -172,14 +166,14 @@ export function CallShell({ userData, showAdmin, children }: CallShellProps) {
   const isMaximized = callSession?.isMaximized || false
 
   return (
-    <ShellContext.Provider value={{ activeTab, setActiveTab, startCall: handleCall }}>
+    <ShellContext.Provider value={{ startCall: handleCall }}>
       <SIPInitializer />
       <aside className="fixed inset-y-0 left-0 z-20 w-16 shadow-xs">
         <AppSideBar showAdmin={showAdmin} />
       </aside>
       <div
         className={cn(
-          "min-h-svh pl-16 transition-opacity duration-300",
+          "min-h-svh pl-16 transition-opacity duration-300 motion-reduce:transition-none",
           isCallActive && isMaximized && "opacity-50",
         )}
       >
@@ -187,8 +181,10 @@ export function CallShell({ userData, showAdmin, children }: CallShellProps) {
       </div>
       <Toaster position="top-center" />
       {isCallActive && callSession && currentCalleeInfo && currentCallerInfo && (
-        <div className={cn(
-          "fixed transition-all duration-300 z-50",
+        <div
+          aria-live="polite"
+          className={cn(
+          "fixed z-50 transition-opacity duration-300 motion-reduce:transition-none",
           isMaximized 
             ? "inset-0 ml-[60px] mt-14"
             : "right-0 top-14 w-[300px]"
