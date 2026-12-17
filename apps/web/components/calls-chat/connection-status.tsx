@@ -3,10 +3,10 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Progress } from "@/components/ui/progress"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { CheckCircle2, XCircle, AlertCircle, Loader2 } from "lucide-react"
-import { useSocketAuth } from "@/ternsecure-realtime/ctx/SocketAuthCtx"
+import { useRealtimeStatus } from "@tern-secure/realtime/nextjs"
 
 export function ConnectionProgress() {
-  const { connectionState, authError, keyExchangeError } = useSocketAuth()
+  const { connectionState, authError, keyExchangeError } = useRealtimeStatus()
 
   // Calculate progress percentage based on connection state
   const getProgressPercentage = () => {

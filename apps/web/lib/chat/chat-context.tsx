@@ -9,7 +9,7 @@ import type {
   ClientMetaData,
   ConversationData,
   Contact,
-} from "@/ternsecure-realtime/utils/socket";
+} from "@/lib/chat/types";
 
 export interface ChatCtxState {
   selectedUser: ClientMetaData | null;

@@ -6,11 +6,20 @@ import { toast } from "sonner";
 import { VoiceProvider, type VoiceError } from "@tern-secure/voice/nextjs";
 import { readSavedSipConfig } from "@/lib/calls-chat/sip-credentials";
 import { QueryProvider } from "@/app/(shell)/providers/QueryProvider";
-import { SocketProvider } from "@/ternsecure-realtime/providers/SocketProvider";
-import { ChatProvider } from "@/ternsecure-realtime/providers/ChatProvider";
-import { createSocketConfig } from "@/ternsecure-realtime/utils/socketSessionConfig";
+import { RealtimeProvider } from "@tern-secure/realtime/nextjs";
+import { ChatProvider } from "@/lib/chat/chat-provider";
+import { showRealtimeEvent } from "@/lib/chat/realtime-events";
+import { ConnectionProgress } from "@/components/calls-chat/connection-status";
+import { Toaster } from "@/components/ui/sonner";
 
-const API_KEY = process.env.TERNSECURE_REALTIME_KEY;
+/** Public socket URL. The realtime API key stays in the auth route (VGT-118). */
+const REALTIME_URL = process.env.NEXT_PUBLIC_SOCKET_URL ?? "";
+
+const realtimeFallback = (
+  <div className="flex items-center justify-center min-h-screen p-4 bg-background">
+    <ConnectionProgress />
+  </div>
+);
 
 function showVoiceError({ title, description }: VoiceError) {
   toast.error(title, { description });
@@ -36,19 +45,20 @@ export function AppProviders({
   userData: UserData;
   children: React.ReactNode;
 }) {
-  const socketConfig = createSocketConfig(userData.uid, API_KEY ?? "fake_vgt_key", {
-    storageType: "localStorage",
-    storageKey: "app_socket_session",
-  });
-
   return (
     <UserDataContext.Provider value={userData}>
       <VoiceProvider getCredentials={readSavedSipConfig} onError={showVoiceError}>
-          <SocketProvider config={socketConfig}>
-            <ChatProvider clientMetaData={userData}>
-              <QueryProvider>{children}</QueryProvider>
-            </ChatProvider>
-          </SocketProvider>
+        <RealtimeProvider
+          url={REALTIME_URL}
+          clientId={userData.uid}
+          fallback={realtimeFallback}
+          onEvent={showRealtimeEvent}
+        >
+          <ChatProvider clientMetaData={userData}>
+            <QueryProvider>{children}</QueryProvider>
+          </ChatProvider>
+          <Toaster position="top-center" />
+        </RealtimeProvider>
       </VoiceProvider>
     </UserDataContext.Provider>
   );

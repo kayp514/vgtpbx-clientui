@@ -1,17 +1,19 @@
+/**
+ * Chat protocol types for the current one-to-one chat events. They move to
+ * @tern-secure/chat in VGT-122. Presence types come from @tern-secure/realtime.
+ */
+import type { Presence, PresenceUpdate, UserStatus } from "@tern-secure/realtime/nextjs";
+
+export type { Presence, PresenceUpdate, UserStatus };
+
 
 
 export type ChatStatus = 'sent' | 'delivered' | 'read'
 export type MessageType = 'text' | 'image' | 'file'
-export type UserStatus = 'online' | 'offline' | 'away' | 'busy' | 'dnd' | 'unknown'
 export type MessageStatus = 'pending' | 'delivered' | 'sent' | 'received' | 'error'
 export type NotificationType = 'info' | 'success' | 'warning' | 'error'
-export type StorageType = 'localStorage' | 'sessionStorage' | 'none';
 
 
-export interface Presence {
-  status: UserStatus
-  customMessage?: string
-}
 
 
 export interface Notification {
@@ -22,15 +24,6 @@ export interface Notification {
   data?: Record<string, unknown>
 }
 
-export interface PresenceUpdate {
-  clientId: string
-  presence: {
-    status: UserStatus
-    customMessage?: string
-    lastUpdated: string
-    socketId: string
-  }
-}
 
 export interface ClientAdditionalData {
   name?: string | null
@@ -80,10 +73,6 @@ export interface InterServerEvents {
 }
 
 
-export interface SocketData {
-  clientId: string
-  apiKey: string
-}
 
 export interface ClientMetaData {
   uid: string | undefined
@@ -130,10 +119,3 @@ export interface Contact {
   addedAt?: Date;
 }
 
-
-export interface SocketConfig {
-  clientId: string;
-  apiKey: string;
-  storageType?: StorageType;
-  storageKey?: string;
-}

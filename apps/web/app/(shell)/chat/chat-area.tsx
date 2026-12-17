@@ -3,8 +3,8 @@
 import { ChatHeader } from "@/components/calls-chat/chat-header";
 import { MessageList } from "@/components/calls-chat/message-list";
 import type { User } from "@/lib/calls-chat/user";
-import { useChat } from "@/ternsecure-realtime/ctx/ChatCtx";
-import { useWebSkt } from "@/ternsecure-realtime/ctx/SocketWebSktCtx";
+import { useChat } from "@/lib/chat/chat-context";
+import { useRealtimeClient } from "@tern-secure/realtime/nextjs";
 import { MessageInput } from "@/components/calls-chat/message-input";
 import { fetcher } from "@/lib/calls-chat/fetcher";
 
@@ -19,7 +19,7 @@ export function ChatArea({
   onBackToList,
   isMobile,
 }: ChatAreaProps) {
-  const { clientId } = useWebSkt();
+  const { clientId } = useRealtimeClient();
   const { sendMessage, setTypingStatus } = useChat();
 
   const handleSendMessage = async (content: string) => {
