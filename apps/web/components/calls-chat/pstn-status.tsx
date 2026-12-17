@@ -17,7 +17,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Network } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
-import { SipProviderCtx } from "@/app/(app)/providers/SipProviderCtx";
+import { SipProviderCtx } from "@/app/(shell)/providers/SipProviderCtx";
 
 type PstnStatusType = "connected" | "disconnected" | "connecting";
 

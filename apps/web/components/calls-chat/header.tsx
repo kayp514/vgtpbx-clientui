@@ -35,7 +35,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "next-themes";
-import { type UserData } from "@/app/(app)/type";
+import { type UserData } from "@/app/(shell)/type";
 import { usePresence } from "@/ternsecure-realtime/hooks/usePresence";
 import type {
   PresenceUpdate,

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Loader2, MessageSquare } from "lucide-react";
-import type { User } from "@/app/(app)/type";
+import type { User } from "@/app/(shell)/type";
 import type { ChatMessage } from "@/ternsecure-realtime/utils/socket";
 import { useChat, useWebSkt } from "@/ternsecure-realtime";
 import { usePresence } from "@/ternsecure-realtime/hooks/usePresence";

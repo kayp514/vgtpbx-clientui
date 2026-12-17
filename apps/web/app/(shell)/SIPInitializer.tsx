@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSIP } from "@/app/(app)/providers/SipProviderCtx";
+import { useSIP } from "@/app/(shell)/providers/SipProviderCtx";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";

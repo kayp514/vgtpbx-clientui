@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { fetcher } from "@/lib/calls-chat/fetcher";
 import { Button } from "@/components/ui/button";
-import { useUserData } from "@/app/(app)/providers/AppProviders";
+import { useUserData } from "@/app/(shell)/providers/AppProviders";
 
 interface MessageListProps {
   currentUserId: string;

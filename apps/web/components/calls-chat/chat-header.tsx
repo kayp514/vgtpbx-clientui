@@ -14,7 +14,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import type { User } from "@/app/(app)/type";
+import type { User } from "@/app/(shell)/type";
 import { usePresence } from "@/ternsecure-realtime/hooks/usePresence";
 
 interface ChatHeaderProps {

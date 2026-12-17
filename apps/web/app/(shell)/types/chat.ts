@@ -1,4 +1,4 @@
-import type { UserStatus, ChatStatus, MessageType } from '@/app/(app)/type'
+import type { UserStatus, ChatStatus, MessageType } from '@/app/(shell)/type'
 export type { UserStatus, ChatStatus, MessageType }
 
 export interface UserData {

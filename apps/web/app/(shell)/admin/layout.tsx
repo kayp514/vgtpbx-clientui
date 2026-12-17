@@ -6,7 +6,6 @@ import { hostPort } from "@/lib/hosts";
 import { toShellUser, withCurrentOrg } from "@/lib/shell";
 import { AppShell } from "@/components/app-shell";
 import { ProvisioningProvider } from "@/ctx/ProvisionCtxProvider";
-import { Toaster } from "@/components/ui/sonner";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -41,7 +40,6 @@ export default async function Layout({ children }: LayoutProps) {
       >
         {children}
       </AppShell>
-      <Toaster position="top-center" />
     </ProvisioningProvider>
   );
 }

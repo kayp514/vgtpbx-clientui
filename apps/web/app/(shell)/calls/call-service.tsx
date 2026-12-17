@@ -2,9 +2,9 @@
 
 import { CallHistory } from '@/components/calls-chat/callhistory';
 import { InputNumber } from '@/components/calls-chat/inputnumber';
-import { useCallSIP } from '@/app/(app)/providers/CallSipProviderCtx';
+import { useCallSIP } from '@/app/(shell)/providers/CallSipProviderCtx';
 
-import type { UserData, CallerInfo } from "@/app/(app)/type"
+import type { UserData, CallerInfo } from "@/app/(shell)/type"
 
 interface CallServiceProps {
   userData: UserData

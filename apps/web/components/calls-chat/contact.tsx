@@ -11,7 +11,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { fetcher } from "@/lib/calls-chat/fetcher";
-import type { User } from "@/app/(app)/type";
+import type { User } from "@/app/(shell)/type";
 import { AddContactDialog } from "@/components/calls-chat/add-contact-dialog";
 import { ContactRequestButton, ContactButton } from "@/components/calls-chat/chat-buttons";
 import type { Contact, ContactRequest } from "@/components/calls-chat/chat-buttons";

@@ -11,9 +11,9 @@ import { makeOutgoingCall,
   cleanupCall,
   } from '@/lib/calls-chat/call'
 import { toast } from 'sonner'
-import { useSIP } from '@/app/(app)/providers/SipProviderCtx'
+import { useSIP } from '@/app/(shell)/providers/SipProviderCtx'
 import { Session, SessionState } from 'sip.js'
-import { CallSipProviderCtx } from '@/app/(app)/providers/CallSipProviderCtx'
+import { CallSipProviderCtx } from '@/app/(shell)/providers/CallSipProviderCtx'
 import { type Invitation, type SIPResponse, type CallState, type CallType } from '@/lib/calls-chat/type'
 
 

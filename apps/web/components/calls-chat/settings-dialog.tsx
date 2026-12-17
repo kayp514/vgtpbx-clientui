@@ -24,7 +24,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { debugAudioState } from "@/lib/calls-chat/call";
-import type { UserData } from "@/app/(app)/type";
+import type { UserData } from "@/app/(shell)/type";
 
 interface SettingsScreenProps {
   userData: Partial<UserData>;
