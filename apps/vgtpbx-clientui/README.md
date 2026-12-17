@@ -1,4 +1,4 @@
-# Customer app (`@vgtpbx/clientui`)
+# Customer app (`@vogat/clientui`)
 
 The app customers use to manage their PBX domain: extensions, dialplans, SIP trunks, users, settings. It also serves the configuration that FreeSWITCH fetches.
 
@@ -37,7 +37,7 @@ Current state, still to change:
 | `app/actions.ts` | Server actions. |
 | `components/` | UI components; `components/ui` is shadcn/ui. |
 | `ctx/`, `hooks/` | React context providers and hooks. |
-| `lib/db/` | Queries and types on top of `@vgtpbx/db`. |
+| `lib/db/` | Queries and types on top of `@vogat/db`. |
 | `proxy.ts` | Next.js proxy (formerly middleware): resolves the org from the host, then the session check, before every matched request. |
 | `instrumentation*.ts`, `sentry.*.config.ts` | TernSecure instrumentation and Sentry. |
 
@@ -46,7 +46,7 @@ Current state, still to change:
 From the repo root:
 
 ```bash
-pnpm --filter @vgtpbx/clientui dev   # https://<org>.app.localhost:3000
+pnpm --filter @vogat/clientui dev   # https://<org>.app.localhost:3000
 ```
 
 Run the auth app as well (`pnpm --filter auth dev`, port 5001), or use `pnpm dev` to start both. For org subdomains in development, see the root README.
@@ -57,7 +57,7 @@ Copy `.env.example` to `.env` in this folder and fill it in. Never commit `.env`
 
 | Group | Variables | Used for |
 | --- | --- | --- |
-| Database | `DATABASE_URL` | Read by `@vgtpbx/db` at runtime. Only this app connects to the database. |
+| Database | `DATABASE_URL` | Read by `@vogat/db` at runtime. Only this app connects to the database. |
 | Firebase Admin | `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | Verifying session cookies and Admin SDK calls on the server. |
 | Firebase client | `NEXT_PUBLIC_FIREBASE_*` | Firebase web config read by TernSecure. Must be the same Firebase project as the auth app. |
 | Sign-in URLs | `NEXT_PUBLIC_SIGN_IN_URL`, `NEXT_PUBLIC_SIGN_UP_URL` | Where the proxy sends signed-out users. In the target design, the auth app's `/sign-in`. |

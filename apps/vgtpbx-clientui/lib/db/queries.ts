@@ -48,7 +48,7 @@ import {
   PBX_USER_SETTING_DEFAULTS,
 } from '@/lib/db/types'
 
-import prisma from '@vgtpbx/db';
+import prisma from '@vogat/db';
 
 
 const isDevelopment = process.env.NODE_ENV === 'development'

@@ -1,5 +1,5 @@
 {
-  "name": "@vgtpbx/clientui",
+  "name": "@vogat/clientui",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -33,7 +33,7 @@
     "@tanstack/react-table": "^8.21.3",
     "@tern-secure/backend": "1.2.0-canary.v20261206204143",
     "@tern-secure/nextjs": "5.2.0-canary.v20261206204143",
-    "@vgtpbx/db": "workspace:*",
+    "@vogat/db": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",

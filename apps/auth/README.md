@@ -18,7 +18,7 @@ The session cookie is set on `.app.ternsecure.com` (`.app.localhost` in developm
 
 ## No database
 
-This app has no database access and must not depend on `@vgtpbx/db`. Every PBX check (does the org exist, is the user a member or guest) runs in the customer app. `next.config.ts` still lists `@vgtpbx/db` in `transpilePackages`, left over from the scaffold; it is not a dependency and can be removed.
+This app has no database access and must not depend on `@vogat/db`. Every PBX check (does the org exist, is the user a member or guest) runs in the customer app. `next.config.ts` still lists `@vogat/db` in `transpilePackages`, left over from the scaffold; it is not a dependency and can be removed.
 
 ## Inputs
 

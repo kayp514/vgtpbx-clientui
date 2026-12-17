@@ -14,16 +14,16 @@ vogat/
 │   ├── vgtpbx-clientui/   customer app: <org>.app.ternsecure.com, FreeSWITCH config routes
 │   └── auth/              auth app: auth.app.ternsecure.com, no database access
 ├── packages/
-│   └── db/                @vgtpbx/db: Prisma schema, migrations, seed, client
+│   └── db/                @vogat/db: Prisma schema, migrations, seed, client
 ├── turbo.json
 └── pnpm-workspace.yaml    apps/*, packages/*
 ```
 
 | Folder | Package | README |
 | --- | --- | --- |
-| `apps/vgtpbx-clientui` | `@vgtpbx/clientui` | [Customer app](apps/vgtpbx-clientui/README.md) |
+| `apps/vgtpbx-clientui` | `@vogat/clientui` | [Customer app](apps/vgtpbx-clientui/README.md) |
 | `apps/auth` | `auth` | [Auth app](apps/auth/README.md) |
-| `packages/db` | `@vgtpbx/db` | [Database package](packages/db/README.md) |
+| `packages/db` | `@vogat/db` | [Database package](packages/db/README.md) |
 
 ## How the apps fit together
 
@@ -63,7 +63,7 @@ pnpm dev           # start every app
 To run a single app, filter by package name:
 
 ```bash
-pnpm --filter @vgtpbx/clientui dev   # customer app, https://<org>.app.localhost:3000
+pnpm --filter @vogat/clientui dev   # customer app, https://<org>.app.localhost:3000
 pnpm --filter auth dev               # auth app, https://auth.app.localhost:5001
 ```
 
@@ -72,8 +72,8 @@ pnpm --filter auth dev               # auth app, https://auth.app.localhost:5001
 The schema, migrations and seed live in [`packages/db/prisma`](packages/db/README.md):
 
 ```bash
-pnpm --filter @vgtpbx/db db:migrate   # prisma migrate dev
-pnpm --filter @vgtpbx/db db:seed      # seed roles, default domain, switch defaults
+pnpm --filter @vogat/db db:migrate   # prisma migrate dev
+pnpm --filter @vogat/db db:seed      # seed roles, default domain, switch defaults
 ```
 
 Only the customer app connects to the database. The auth app has no database access.
@@ -166,7 +166,7 @@ No longer gaps: the session cookie is shared on `.app.localhost` (`.app.ternsecu
 
 `turbo.json` defines the tasks `build`, `dev`, `lint`, `typecheck` and `db:generate`:
 
-- `build` and `typecheck` depend on `^db:generate`, so the Prisma client in `@vgtpbx/db` is generated before any app that uses it is built or type-checked.
+- `build` and `typecheck` depend on `^db:generate`, so the Prisma client in `@vogat/db` is generated before any app that uses it is built or type-checked.
 - `db:generate` is cached on `prisma/schema.prisma` and `prisma.config.ts`.
 - `dev` is persistent and never cached.
 
@@ -185,7 +185,7 @@ No empty packages are created for these:
 - `apps/admin`: platform admin app (switch-wide settings, staff access).
 - `apps/esl-server`: FreeSWITCH event socket service.
 - `infra/`: switch deployment as code. It stays outside the pnpm workspace unless it is TypeScript.
-- A mobile app, which will use the `@vgtpbx/db` types.
+- A mobile app, which will use the `@vogat/db` types.
 
 ## Conventions
 

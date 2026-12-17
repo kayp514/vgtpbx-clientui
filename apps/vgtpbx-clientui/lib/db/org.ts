@@ -1,4 +1,4 @@
-import prisma from "@vgtpbx/db";
+import prisma from "@vogat/db";
 import type { ResolvedOrg } from "@/lib/org-header";
 
 /**

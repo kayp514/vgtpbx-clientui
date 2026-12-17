@@ -1,4 +1,4 @@
-# Agent rules for @vgtpbx/clientui
+# Agent rules for @vogat/clientui
 
 ## Frontend
 

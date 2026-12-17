@@ -1,7 +1,7 @@
 "use server";
 
-import prisma from "@vgtpbx/db";
-import { sipDomainFor } from "@vgtpbx/db/sip-domain";
+import prisma from "@vogat/db";
+import { sipDomainFor } from "@vogat/db/sip-domain";
 import { labelProblem } from "@/lib/org-label";
 import { getCurrentOrg } from "@/lib/org";
 import { revalidatePath } from "next/cache";
@@ -93,7 +93,7 @@ export async function completeOnboarding(
   input: OnboardingInput,
 ): Promise<OnboardingResult> {
   // The label is the web host label (portalName) and the start of the SIP
-  // domain (name). See lib/org-label.ts and @vgtpbx/db/sip-domain (VGT-14).
+  // domain (name). See lib/org-label.ts and @vogat/db/sip-domain (VGT-14).
   const label = input.domain.trim().toLowerCase();
   const problem = labelProblem(label);
   if (problem) {
