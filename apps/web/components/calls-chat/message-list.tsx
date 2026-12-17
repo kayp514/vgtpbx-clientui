@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { fetcher } from "@/lib/calls-chat/fetcher";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@tern-secure/nextjs";
+import { useUserData } from "@/app/(app)/providers/AppProviders";
 
 interface MessageListProps {
   currentUserId: string;
@@ -314,7 +314,7 @@ const EmptyMessageState = ({ message }: { message: string }) => (
 
 export function MessageList({ currentUserId, selectedUser }: MessageListProps) {
   const { subscribeToMessages, subscribeToMessageStatus } = useChat();
-  const { user } = useAuth();
+  const user = useUserData();
   const queryClient = useQueryClient();
   const scrollRef = useRef<HTMLDivElement>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
