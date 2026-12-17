@@ -19,7 +19,7 @@ import {
   SidebarMenuSubItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { getNavigation, type NavItem } from "@/lib/navigation";
+import { ADMIN_HOME, getNavigation, type NavItem } from "@/lib/navigation";
 import { activeNavHref } from "@/lib/nav-match";
 
 const navigation = getNavigation();
@@ -55,7 +55,7 @@ export function NavMain() {
                 isActive={item.href === activeHref}
               >
                 <Link
-                  href={item.href ?? "/"}
+                  href={item.href ?? ADMIN_HOME}
                   aria-current={item.href === activeHref ? "page" : undefined}
                   onClick={onNavigate}
                 >

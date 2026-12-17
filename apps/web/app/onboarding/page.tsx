@@ -17,7 +17,7 @@ export default async function OnboardingPage() {
   const portalName = await getPortalNameByUserId(userId);
   if (portalName) {
     const port = hostPort((await headers()).get("host"));
-    redirect(`${orgOrigin(portalName, port)}/`);
+    redirect(`${orgOrigin(portalName, port)}/admin`);
   }
 
   const currentUser = {

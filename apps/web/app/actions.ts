@@ -53,7 +53,7 @@ export async function addExtension(formData: FormData) {
       },
     });
 
-    revalidatePath("/accounts/extensions");
+    revalidatePath("/admin/accounts/extensions");
     return { success: true, data: newExtension };
   } catch (error) {
     console.error("Error adding extension:", error);

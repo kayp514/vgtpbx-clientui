@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { TernSecureProvider } from "@tern-secure/nextjs";
 import { AUTH_ORIGIN } from "@/lib/hosts";
+import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 
 const geistSans = localFont({
@@ -38,7 +39,14 @@ export default function RootLayout({
           apiUrl={AUTH_ORIGIN}
           requiresVerification={false}
         >
-          {children}
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="light"
+            enableSystem
+            disableTransitionOnChange
+          >
+            {children}
+          </ThemeProvider>
         </TernSecureProvider>
       </body>
     </html>

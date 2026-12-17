@@ -286,7 +286,7 @@ export function EditRuleForm({ rule }: EditRuleFormProps) {
               </div>
 
               <div className="flex justify-end space-x-3 pt-4">
-                <Button type="button" variant="outline" onClick={() => router.push("/dialplan/inboundrule")}>
+                <Button type="button" variant="outline" onClick={() => router.push("/admin/dialplan/inboundrule")}>
                   Cancel
                 </Button>
                 <Button type="button" onClick={handleSaveBasicSettings} disabled={isSubmittingBasic}>
@@ -406,7 +406,7 @@ export function EditRuleForm({ rule }: EditRuleFormProps) {
               )}
 
               <div className="flex justify-end space-x-3 pt-4">
-                <Button type="button" variant="outline" onClick={() => router.push("/dialplan/inboundrule")}>
+                <Button type="button" variant="outline" onClick={() => router.push("/admin/dialplan/inboundrule")}>
                   Cancel
                 </Button>
                 <Button type="button" onClick={handleSaveNormalizationRules} disabled={isSubmittingNormalization}>

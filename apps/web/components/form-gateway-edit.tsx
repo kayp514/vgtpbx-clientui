@@ -160,7 +160,7 @@ export function EditGatewayForm({ gatewayId }: EditGatewayFormProps) {
 
       toast.success("The SIP gateway has been updated successfully.")
 
-      router.push(`/siptrunks/gateways/${gatewayId}`)
+      router.push(`/admin/siptrunks/gateways/${gatewayId}`)
     } catch (error) {
       console.error("Error updating gateway:", error)
 
@@ -309,7 +309,7 @@ export function EditGatewayForm({ gatewayId }: EditGatewayFormProps) {
           <Button
             type="button"
             variant="outline"
-            onClick={() => router.push(`/siptrunks/gateways/${gatewayId}`)}
+            onClick={() => router.push(`/admin/siptrunks/gateways/${gatewayId}`)}
           >
             Cancel
           </Button>

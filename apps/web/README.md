@@ -31,7 +31,8 @@ Current state, still to change:
 | Path | What is there |
 | --- | --- |
 | `app/` | App Router root. |
-| `app/(org)/` | The org's pages: overview (`/`), dialplan, SIP trunks, users, settings, switch. The layout requires the org resolved by the proxy (`requireCurrentOrg()`). |
+| `app/(admin)/admin/` | Customer admin under `/admin` (VGT-90): overview (`/admin`), dialplan, SIP trunks, users, settings, switch. The layout requires the org resolved by the proxy (`requireCurrentOrg()`) and renders the sidebar shell. |
+| `app/page.tsx` | `/` redirects to `/admin` until the calls and chat app (`(app)`) lands. |
 | `app/onboarding/` | Creates a new organization for a signed-in user with no `pbx_users` row, then sends them to `https://<portalName>.<root domain>/`. A user who already has one is sent to their org's host. |
 | `app/api/v1/` | Route handlers: FreeSWITCH config (`xmlhandler`, `httpapihandler`) and the domains, users and invites APIs. |
 | `app/actions.ts` | Server actions. |

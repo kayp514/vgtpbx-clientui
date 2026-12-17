@@ -5,7 +5,6 @@ import { listOrgsForUser } from "@/lib/db/queries_v2";
 import { hostPort } from "@/lib/hosts";
 import { toShellUser, withCurrentOrg } from "@/lib/shell";
 import { AppShell } from "@/components/app-shell";
-import { ThemeProvider } from "@/components/theme-provider";
 import { ProvisioningProvider } from "@/ctx/ProvisionCtxProvider";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -32,24 +31,17 @@ export default async function Layout({ children }: LayoutProps) {
   const sidebarOpen = cookieStore.get("sidebar_state")?.value !== "false";
 
   return (
-    <ThemeProvider
-      attribute="class"
-      defaultTheme="light"
-      enableSystem
-      disableTransitionOnChange
-    >
-      <ProvisioningProvider>
-        <AppShell
-          currentOrg={currentOrg}
-          orgs={orgs}
-          port={port}
-          user={user}
-          defaultOpen={sidebarOpen}
-        >
-          {children}
-        </AppShell>
-        <Toaster position="top-center" />
-      </ProvisioningProvider>
-    </ThemeProvider>
+    <ProvisioningProvider>
+      <AppShell
+        currentOrg={currentOrg}
+        orgs={orgs}
+        port={port}
+        user={user}
+        defaultOpen={sidebarOpen}
+      >
+        {children}
+      </AppShell>
+      <Toaster position="top-center" />
+    </ProvisioningProvider>
   );
 }

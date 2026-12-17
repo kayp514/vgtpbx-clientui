@@ -18,6 +18,9 @@ import {
 } from "lucide-react"
 import type { UserRole } from "@/lib/db/types"
 
+/** Customer admin lives under /admin on the org host (VGT-90). */
+export const ADMIN_HOME = "/admin"
+
 export type NavItem = {
   name: string
   href?: string
@@ -36,7 +39,7 @@ export function getNavigation(): NavItem[] {
     // Overview Section - No submenu
     {
       name: "Overview",
-      href: "/",
+      href: ADMIN_HOME,
       icon: Home,
       section: "overview",
       roles: ["admin", "superuser", "member"],
@@ -52,21 +55,21 @@ export function getNavigation(): NavItem[] {
       submenu: [
         {
           name: "All Users",
-          href: "/users",
+          href: "/admin/users",
           icon: Users,
           roles: ["admin", "superuser", "member"],
           permission: "users.view",
         },
         {
           name: "User Groups",
-          href: "/users/groups",
+          href: "/admin/users/groups",
           icon: Users,
           roles: ["admin", "superuser"],
           permission: "user_groups.view",
         },
         {
           name: "Permissions",
-          href: "/users/permissions",
+          href: "/admin/users/permissions",
           icon: Users,
           roles: ["admin", "superuser"],
           permission: "permissions.view",
@@ -84,14 +87,14 @@ export function getNavigation(): NavItem[] {
       submenu: [
         {
           name: "Inbound Rules",
-          href: "/dialplan/inboundrule",
+          href: "/admin/dialplan/inboundrule",
           icon: FileText,
           roles: ["admin", "superuser"],
           permission: "dialplan.inbound",
         },
         {
           name: "Outbound Rules",
-          href: "/dialplan/outboundrule",
+          href: "/admin/dialplan/outboundrule",
           comingSoon: true,
           icon: FileText,
           roles: ["admin", "superuser"],
@@ -110,7 +113,7 @@ export function getNavigation(): NavItem[] {
       submenu: [
         {
           name: "Ring Groups",
-          href: "/voice/ring-groups",
+          href: "/admin/voice/ring-groups",
           comingSoon: true,
           icon: Users,
           roles: ["admin", "superuser", "member"],
@@ -118,7 +121,7 @@ export function getNavigation(): NavItem[] {
         },
         {
           name: "Call Queues",
-          href: "/voice/queues",
+          href: "/admin/voice/queues",
           comingSoon: true,
           icon: PhoneCall,
           roles: ["admin", "superuser", "member"],
@@ -126,7 +129,7 @@ export function getNavigation(): NavItem[] {
         },
         {
           name: "Time Conditions",
-          href: "/voice/time-conditions",
+          href: "/admin/voice/time-conditions",
           comingSoon: true,
           icon: Clock,
           roles: ["admin", "superuser"],
@@ -134,7 +137,7 @@ export function getNavigation(): NavItem[] {
         },
         {
           name: "IVR Menus",
-          href: "/voice/ivr",
+          href: "/admin/voice/ivr",
           comingSoon: true,
           icon: GitFork,
           roles: ["admin", "superuser"],
@@ -142,7 +145,7 @@ export function getNavigation(): NavItem[] {
         },
         {
           name: "Voicemail",
-          href: "/voice/voicemail",
+          href: "/admin/voice/voicemail",
           comingSoon: true,
           icon: Voicemail,
           roles: ["admin", "superuser", "member"],
@@ -161,7 +164,7 @@ export function getNavigation(): NavItem[] {
       submenu: [
         {
           name: "SMS",
-          href: "/messaging/sms",
+          href: "/admin/messaging/sms",
           comingSoon: true,
           icon: MessageSquare,
           roles: ["admin", "superuser", "member"],
@@ -169,7 +172,7 @@ export function getNavigation(): NavItem[] {
         },
         {
           name: "Chat",
-          href: "/messaging/chat",
+          href: "/admin/messaging/chat",
           comingSoon: true,
           icon: MessageSquare,
           roles: ["admin", "superuser", "member"],
@@ -177,7 +180,7 @@ export function getNavigation(): NavItem[] {
         },
         {
           name: "Templates",
-          href: "/messaging/templates",
+          href: "/admin/messaging/templates",
           comingSoon: true,
           icon: MessageSquare,
           roles: ["admin", "superuser"],
@@ -196,14 +199,14 @@ export function getNavigation(): NavItem[] {
       submenu: [
         {
           name: "Rules",
-          href: "/siptrunks/rules",
+          href: "/admin/siptrunks/rules",
           icon: Shield,
           roles: ["admin", "superuser"],
           permission: "siptrunks.rules",
         },
         {
           name: "Gateways",
-          href: "/siptrunks/gateways",
+          href: "/admin/siptrunks/gateways",
           icon: Network,
           roles: ["admin", "superuser"],
           permission: "siptrunks.gateways",
@@ -221,7 +224,7 @@ export function getNavigation(): NavItem[] {
       submenu: [
         {
           name: "Call History",
-          href: "/reports/call-history",
+          href: "/admin/reports/call-history",
           comingSoon: true,
           icon: BarChart3,
           roles: ["admin", "superuser", "member"],
@@ -229,7 +232,7 @@ export function getNavigation(): NavItem[] {
         },
         {
           name: "Call Analytics",
-          href: "/reports/analytics",
+          href: "/admin/reports/analytics",
           comingSoon: true,
           icon: BarChart3,
           roles: ["admin", "superuser"],
@@ -237,7 +240,7 @@ export function getNavigation(): NavItem[] {
         },
         {
           name: "Usage Reports",
-          href: "/reports/usage",
+          href: "/admin/reports/usage",
           comingSoon: true,
           icon: BarChart3,
           roles: ["admin", "superuser"],
@@ -256,14 +259,14 @@ export function getNavigation(): NavItem[] {
       submenu: [
         {
           name: "Account",
-          href: "/settings/account",
+          href: "/admin/settings/account",
           icon: Building2,
           roles: ["admin", "superuser"],
           permission: "settings.account",
         },
         {
           name: "Billing",
-          href: "/settings/billing",
+          href: "/admin/settings/billing",
           icon: CreditCard,
           roles: ["admin", "superuser"],
           permission: "settings.billing",
@@ -281,14 +284,14 @@ export function getNavigation(): NavItem[] {
       submenu: [
         {
           name: "Overview",
-          href: "/switch",
+          href: "/admin/switch",
           icon: BarChart3,
           roles: ["admin", "superuser"],
           permission: "switch.overview",
         },
         {
           name: "Active Channels",
-          href: "/switch/channels",
+          href: "/admin/switch/channels",
           comingSoon: true,
           icon: Phone,
           roles: ["admin", "superuser"],
@@ -296,7 +299,7 @@ export function getNavigation(): NavItem[] {
         },
         {
           name: "Registrations",
-          href: "/switch/registrations",
+          href: "/admin/switch/registrations",
           comingSoon: true,
           icon: Users,
           roles: ["admin", "superuser"],
@@ -304,7 +307,7 @@ export function getNavigation(): NavItem[] {
         },
         {
           name: "Calls",
-          href: "/switch/calls",
+          href: "/admin/switch/calls",
           comingSoon: true,
           icon: PhoneCall,
           roles: ["admin", "superuser"],
