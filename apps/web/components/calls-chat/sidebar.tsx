@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Bell, MessageCircle, Phone, Settings2, type LucideIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { CHAT_ENABLED } from "@/lib/flags";
+import { ADMIN_HOME } from "@/lib/navigation";
+import { tabFromParam, type ShellTab } from "@/components/calls-chat/shell-tabs";
 import { Separator } from "@/components/ui/separator";
 import {
   Tooltip,
@@ -11,9 +14,10 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { CHAT_ENABLED } from "@/lib/flags";
-import { ADMIN_HOME } from "@/lib/navigation";
-import { tabFromParam, type ShellTab } from "@/components/calls-chat/shell-tabs";
+
+const itemClass =
+  "relative flex size-12 items-center justify-center rounded-xl border border-transparent bg-background/80 text-muted-foreground shadow-xs transition-all duration-200 ease-in-out hover:scale-105 hover:bg-accent hover:text-accent-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
+const activeClass = "border-primary/30 bg-primary/10 text-primary shadow-md";
 
 type RailItem = {
   name: string;
@@ -26,34 +30,43 @@ type RailItem = {
 
 function RailLink({ item }: { item: RailItem }) {
   const Icon = item.icon;
+  const content = (
+    <>
+      {item.isActive && (
+        <span className="absolute -top-1 -right-1 size-2.5 rounded-full border-2 border-background bg-primary" />
+      )}
+      <Icon
+        aria-hidden="true"
+        className={cn("size-6 transition-all", item.isActive && "scale-110")}
+      />
+      <span className="sr-only">{item.name}</span>
+    </>
+  );
+
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         {item.disabled ? (
-          // A disabled button gets no pointer events; the span keeps the tooltip.
-          <span tabIndex={0} className="rounded-md">
-            <Button variant="ghost" size="icon-lg" disabled aria-label={item.name}>
-              <Icon aria-hidden="true" />
-            </Button>
+          <span
+            role="link"
+            aria-disabled="true"
+            tabIndex={0}
+            className={cn(itemClass, "cursor-not-allowed opacity-50 hover:scale-100")}
+          >
+            {content}
           </span>
         ) : (
-          <Button
-            asChild
-            variant={item.isActive ? "secondary" : "ghost"}
-            size="icon-lg"
+          <Link
+            href={item.href}
+            prefetch={item.prefetch}
+            aria-current={item.isActive ? "page" : undefined}
+            className={cn(itemClass, item.isActive && activeClass)}
           >
-            <Link
-              href={item.href}
-              prefetch={item.prefetch}
-              aria-label={item.name}
-              aria-current={item.isActive ? "page" : undefined}
-            >
-              <Icon aria-hidden="true" />
-            </Link>
-          </Button>
+            {content}
+          </Link>
         )}
       </TooltipTrigger>
-      <TooltipContent side="right" sideOffset={6}>
+      <TooltipContent side="right" sideOffset={6} className="font-medium">
         {item.disabled ? `${item.name} · Soon` : item.name}
       </TooltipContent>
     </Tooltip>
@@ -66,10 +79,7 @@ const tabs: { id: ShellTab; name: string; icon: LucideIcon; disabled?: boolean }
   { id: "notifications", name: "Notifications", icon: Bell },
 ];
 
-/**
- * Icon rail of the shell (VGT-114). Every item is a link, so tabs live in the
- * URL (`/?tab=`) and moving between `/` and `/admin` is a soft navigation.
- */
+/** Icon rail of the shell (VGT-114). Tabs live in the URL (`/?tab=`). */
 export function AppSideBar({ showAdmin }: { showAdmin: boolean }) {
   const pathname = usePathname();
   const activeTab = tabFromParam(useSearchParams().get("tab"));
@@ -80,7 +90,7 @@ export function AppSideBar({ showAdmin }: { showAdmin: boolean }) {
     <TooltipProvider>
       <nav
         aria-label="App"
-        className="flex h-full w-full flex-col items-center gap-2 border-r bg-muted py-4"
+        className="flex h-full w-full flex-col items-center gap-4 border-r border-border/40 bg-muted py-4"
       >
         {tabs.map((tab) => (
           <RailLink
@@ -96,14 +106,13 @@ export function AppSideBar({ showAdmin }: { showAdmin: boolean }) {
         ))}
         {showAdmin && (
           <>
-            <Separator className="my-1 w-8" />
+            <Separator className="w-8" />
             <RailLink
               item={{
                 name: "Admin",
                 href: ADMIN_HOME,
                 icon: Settings2,
                 isActive: onAdmin,
-                // A member on `/` must not load admin route chunks.
                 prefetch: false,
               }}
             />
