@@ -19,7 +19,7 @@ import { IncomingInviteRequest, IncomingRequestMessage, IncomingResponse } from 
 import { Emitter } from 'sip.js/lib/api/emitter';
 import { Transport, TransportOptions } from 'sip.js/lib/platform/web/transport';
 import { v4 as uuidv4 } from 'uuid';
-import { RegistrationState, SIPConfig, SIPResponse, UserInfo, SIPStatus, TransportStatus, ConnectionState, CONFIG, CallState } from '@/lib/calls-chat/type';
+import { RegistrationState, SIPConfig, SIPResponse, SIPStatus, TransportStatus, ConnectionState, CONFIG, CallState } from '@/lib/calls-chat/type';
 import { notifyConnectionState, handleReconnection, setupNetworkMonitoring } from '@/lib/calls-chat/network';
 
 const RECONNECTION_ATTEMPTS = 3
@@ -50,19 +50,6 @@ const registrationRetryCount = 0;
 
 const registrationQueue: (() => Promise<void>)[] = [];
 let isProcessingQueue = false;
-
-
-
-async function fetchUserInfo(identifier: string): Promise<UserInfo> {
-  // In a real implementation, this would be an API call to your backend
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      // Simulating a server-side lookup
-      const phoneNumber = `1${Math.floor(1000000000 + Math.random() * 9000000000)}`;
-      resolve({ username: identifier, phoneNumber: phoneNumber });
-    }, 300); // Simulating network delay
-  });
-}
 
 function normalizePhoneNumber(phoneNumber: string): string {
   const cleaned = phoneNumber.replace(/\D/g, '');
