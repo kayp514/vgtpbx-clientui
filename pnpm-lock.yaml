@@ -56,7 +56,7 @@ importers:
         specifier: ^5
         version: 5.9.3
 
-  apps/vgtpbx-clientui:
+  apps/web:
     dependencies:
       '@hookform/resolvers':
         specifier: ^5.0.1

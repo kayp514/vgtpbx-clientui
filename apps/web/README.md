@@ -1,4 +1,4 @@
-# Customer app (`@vogat/clientui`)
+# Customer app (`@vogat/web`)
 
 The app customers use to manage their PBX domain: extensions, dialplans, SIP trunks, users, settings. It also serves the configuration that FreeSWITCH fetches.
 
@@ -46,7 +46,7 @@ Current state, still to change:
 From the repo root:
 
 ```bash
-pnpm --filter @vogat/clientui dev   # https://<org>.app.localhost:3000
+pnpm --filter @vogat/web dev   # https://<org>.app.localhost:3000
 ```
 
 Run the auth app as well (`pnpm --filter auth dev`, port 5001), or use `pnpm dev` to start both. For org subdomains in development, see the root README.

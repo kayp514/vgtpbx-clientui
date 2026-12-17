@@ -17,7 +17,7 @@ Install, Turborepo and repo conventions are in the [root README](../../README.md
 
 ## Who may use it
 
-- `apps/vgtpbx-clientui` (customer app), for runtime queries and types.
+- `apps/web` (customer app), for runtime queries and types.
 - Later: the admin app, the ESL server, and the mobile app (types only, through `@vogat/db/types`).
 - **Not `apps/auth`.** The auth app has no database access and must not depend on this package.
 

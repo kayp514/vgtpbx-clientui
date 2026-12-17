@@ -11,7 +11,7 @@ Repository: [kayp514/vogat](https://github.com/kayp514/vogat). It was named `vgt
 ```text
 vogat/
 ├── apps/
-│   ├── vgtpbx-clientui/   customer app: <org>.app.ternsecure.com, FreeSWITCH config routes
+│   ├── web/               customer app: <org>.app.ternsecure.com, FreeSWITCH config routes
 │   └── auth/              auth app: auth.app.ternsecure.com, no database access
 ├── packages/
 │   └── db/                @vogat/db: Prisma schema, migrations, seed, client
@@ -21,7 +21,7 @@ vogat/
 
 | Folder | Package | README |
 | --- | --- | --- |
-| `apps/vgtpbx-clientui` | `@vogat/clientui` | [Customer app](apps/vgtpbx-clientui/README.md) |
+| `apps/web` | `@vogat/web` | [Customer app](apps/web/README.md) |
 | `apps/auth` | `auth` | [Auth app](apps/auth/README.md) |
 | `packages/db` | `@vogat/db` | [Database package](packages/db/README.md) |
 
@@ -37,7 +37,7 @@ Several steps are not built yet. Some wait on TernSecure SDK changes: the redire
 
 ## Prerequisites
 
-- **Node 26.** `engines.node` is `26.x` (root, `apps/vgtpbx-clientui`, `apps/auth`), and `.nvmrc` holds `26`. Node 20 is discontinued on the hosting platform (VGT-65).
+- **Node 26.** `engines.node` is `26.x` (root, `apps/web`, `apps/auth`), and `.nvmrc` holds `26`. Node 20 is discontinued on the hosting platform (VGT-65).
 - **pnpm 10.** `packageManager` pins `pnpm@10.10.0`. Run `corepack enable` to get the pinned version.
 - **PostgreSQL** for the PBX database.
 - **A Firebase project with Identity Platform** (multi-tenancy enabled) and a service account for the Admin SDK.
@@ -63,7 +63,7 @@ pnpm dev           # start every app
 To run a single app, filter by package name:
 
 ```bash
-pnpm --filter @vogat/clientui dev   # customer app, https://<org>.app.localhost:3000
+pnpm --filter @vogat/web dev   # customer app, https://<org>.app.localhost:3000
 pnpm --filter auth dev               # auth app, https://auth.app.localhost:5001
 ```
 
@@ -84,7 +84,7 @@ Every app and package has its own `.env`, copied from its `.env.example`. `.env`
 
 | Where | Needs |
 | --- | --- |
-| `apps/vgtpbx-clientui/.env` | Database URL, Firebase Admin, Firebase client config, sign-in URLs, root domain, switch services |
+| `apps/web/.env` | Database URL, Firebase Admin, Firebase client config, sign-in URLs, root domain, switch services |
 | `apps/auth/.env` | Firebase Admin, Firebase client config, its own sign-in URLs, root domain. No database URL. |
 | `packages/db/.env` | `DATABASE_URL` for the Prisma CLI (`db:migrate`, `db:seed`) |
 
@@ -120,14 +120,14 @@ Any `<org>.app.localhost:3000` reaches the customer app. Chrome, Firefox, Safari
    ```
 
    It covers `*.app.localhost`, `app.localhost`, `localhost`, `127.0.0.1` and `::1`. Both apps read it from `../../certs/`.
-4. In `apps/vgtpbx-clientui/.env` and `apps/auth/.env`, set:
+4. In `apps/web/.env` and `apps/auth/.env`, set:
 
    ```bash
    NEXT_PUBLIC_ROOT_DOMAIN=app.localhost
    NEXT_PUBLIC_AUTH_PORT=5001
    ```
 
-   In `apps/vgtpbx-clientui/.env`, also set:
+   In `apps/web/.env`, also set:
 
    ```bash
    NEXT_PUBLIC_SIGN_IN_URL=https://auth.app.localhost:5001/sign-in
