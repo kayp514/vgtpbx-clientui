@@ -1,6 +1,5 @@
 "use client";
 
-import { useContext } from "react";
 import { cn } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import {
@@ -17,7 +16,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Network } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
-import { SipProviderCtx } from "@/app/(shell)/providers/SipProviderCtx";
+import { useVoice } from "@tern-secure/voice/nextjs";
 
 type PstnStatusType = "connected" | "disconnected" | "connecting";
 
@@ -49,7 +48,7 @@ function StatusIcon({
 
 export function PstnStatus({ className }: PstnStatusProps) {
   const { sipStatus, transportStatus, networkStatus } =
-    useContext(SipProviderCtx);
+    useVoice();
 
   const getConnectionStatus = (): PstnStatusType => {
     if (networkStatus === "offline") {

@@ -14,7 +14,8 @@ vogat/
 │   ├── web/               customer app: <org>.app.ternsecure.com, FreeSWITCH config routes
 │   └── auth/              auth app: auth.app.ternsecure.com, no database access
 ├── packages/
-│   └── db/                @vogat/db: Prisma schema, migrations, seed, client
+│   ├── db/                @vogat/db: Prisma schema, migrations, seed, client
+│   └── voice/             @tern-secure/voice: softphone (sip.js) core and Next.js provider
 ├── turbo.json
 └── pnpm-workspace.yaml    apps/*, packages/*
 ```
@@ -24,6 +25,7 @@ vogat/
 | `apps/web` | `@vogat/web` | [Customer app](apps/web/README.md) |
 | `apps/auth` | `auth` | [Auth app](apps/auth/README.md) |
 | `packages/db` | `@vogat/db` | [Database package](packages/db/README.md) |
+| `packages/voice` | `@tern-secure/voice` | [Voice package](packages/voice/README.md) |
 
 ## How the apps fit together
 

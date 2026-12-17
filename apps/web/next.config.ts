@@ -2,7 +2,7 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@vogat/db"],
+  transpilePackages: ["@vogat/db", "@tern-secure/voice"],
   async rewrites() {
     return [
       {

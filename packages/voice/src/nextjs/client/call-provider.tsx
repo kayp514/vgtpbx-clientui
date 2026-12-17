@@ -9,17 +9,29 @@ import { makeOutgoingCall,
   getCurrentSession,
   setCallStateChangeHandler, 
   cleanupCall,
-  } from '@/lib/calls-chat/call'
-import { toast } from 'sonner'
-import { useSIP } from '@/app/(shell)/providers/SipProviderCtx'
-import { Session, SessionState } from 'sip.js'
-import { CallSipProviderCtx } from '@/app/(shell)/providers/CallSipProviderCtx'
-import { type Invitation, type SIPResponse, type CallState, type CallType } from '@/lib/calls-chat/type'
+  mute,
+  unmute,
+  holdCall,
+  resumeCall,
+  transferCall,
+  sendDTMF,
+  } from '../../core/call'
+import { Session } from 'sip.js'
+import { CallContext, useVoice } from './contexts'
+import { type Invitation, type SIPResponse, type CallState, type CallType } from '../../core/types'
+import type { VoiceError } from './registration-provider'
 
 
 
-export function CallSIPProvider({ children }: { children: ReactNode }) {
-  const { isInitialized, isRegistered } = useSIP()
+export function CallProvider({ children, onError }: { children: ReactNode; onError?: (error: VoiceError) => void }) {
+  const { isInitialized, isRegistered } = useVoice()
+  const onErrorRef = useRef(onError)
+  useEffect(() => {
+    onErrorRef.current = onError
+  })
+  const notify = useCallback((title: string, description: string) => {
+    onErrorRef.current?.({ title, description })
+  }, [])
   const [activeNumber, setActiveNumber] = useState('')
   const [callType, setCallType] = useState<CallType>('outgoing')
   const [callState, setCallState] = useState<CallState>('initial')
@@ -53,7 +65,7 @@ export function CallSIPProvider({ children }: { children: ReactNode }) {
   const handleOutgoingCall = useCallback(async (phoneNumber: string) => {
     if (!isInitialized || !isRegistered) {
       handleCallStateChangeContext('error')
-      toast.error("Call Failed", { description: "SIP is not initialized or registered. Please try again later." })
+      notify("Call Failed", "SIP is not initialized or registered. Please try again later.")
       return
     }
 
@@ -72,18 +84,18 @@ export function CallSIPProvider({ children }: { children: ReactNode }) {
       const response: SIPResponse = await makeOutgoingCall(phoneNumber, handleCallStateChangeContext)
         console.log('makeOutgoingCall:', response)
         if (response.status !== 'success') {
-          toast.error("Call Failed", { description: response.message })
+          notify("Call Failed", response.message)
           setIsCallActive(false);
           setActiveNumber('');
           handleCallStateChangeContext('error')
         }
     } catch (error) {
       console.error('Error in makeOutgoingCall:', error)
-      toast.error("Call Failed", { description: error instanceof Error ? error.message : "An unknown error occurred" })
+      notify("Call Failed", error instanceof Error ? error.message : "An unknown error occurred")
 
       handleCallStateChangeContext('terminated')
     }
-  }, [isInitialized, isRegistered, isCallActive, handleCallStateChangeContext])
+  }, [isInitialized, isRegistered, isCallActive, handleCallStateChangeContext, notify])
 
   const handleIncomingCall = useCallback((invitation: Invitation) => {
     console.log('📱 CallSipProvider: handleIncomingCall triggered');
@@ -134,7 +146,7 @@ export function CallSIPProvider({ children }: { children: ReactNode }) {
             errorMessage = error.message;
           }
           
-          toast.error("Call Failed", { description: errorMessage });
+          notify("Call Failed", errorMessage);
           handleCallStateChangeContext('error');
           
           // Clean up and reset state
@@ -144,7 +156,7 @@ export function CallSIPProvider({ children }: { children: ReactNode }) {
     } else {
       console.error('⚠️ handleAcceptCall called but no incomingInvitation exists');
     }
-  }, [incomingInvitation, handleCallStateChangeContext]);
+  }, [incomingInvitation, handleCallStateChangeContext, notify]);
 
 
   const handleRejectCall = useCallback(() => {
@@ -206,19 +218,25 @@ export function CallSIPProvider({ children }: { children: ReactNode }) {
 
 
   return (
-    <CallSipProviderCtx.Provider value={{ 
+    <CallContext.Provider value={{ 
       isCallActive,
       activeNumber,
       callType,
       callState,
-      handleOutgoingCall,
+      makeCall: handleOutgoingCall,
+      answer: handleAcceptCall,
+      reject: handleRejectCall,
+      hangUp: handleEndCall,
+      setIsCallActive,
+      mute,
+      unmute,
+      hold: holdCall,
+      resume: resumeCall,
+      transfer: transferCall,
+      sendDTMF,
       handleIncomingCall,
-      handleEndCall,
-      handleAcceptCall,
-      handleRejectCall,
-      setIsCallActive
     }}>
       {children}
-    </CallSipProviderCtx.Provider>
+    </CallContext.Provider>
   )
 }

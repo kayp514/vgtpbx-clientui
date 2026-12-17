@@ -1,23 +1,42 @@
 'use client'
 
-import React, { useState, useCallback, useEffect, ReactNode } from 'react'
+import React, { useState, useCallback, useEffect, useRef, ReactNode } from 'react'
 import { initializeSIP, 
     registerUserAgent, 
     unregisterUserAgent, 
     handleRegistrationStateChange,
- } from '@/lib/calls-chat/call'
+ } from '../../core/call'
 
-import { type ConnectionState, type RegistrationState } from '@/lib/calls-chat/type'
-import { removeConnectionListener, addConnectionListener } from '@/lib/calls-chat/network'
-import { toast } from 'sonner'
-import { SipProviderCtx,
-  type SIPStatus,
-  type TransportStatus,
-  type NetworkStatus,
- } from '@/app/(shell)/providers/SipProviderCtx'
+import { type ConnectionState, type RegistrationState, type SIPConfig, type SIPStatus, type TransportStatus } from '../../core/types'
+import { removeConnectionListener, addConnectionListener } from '../../core/network'
+import { VoiceContext, useVoice, type NetworkStatus } from './contexts'
+
+/** An error the app should show the user, for example as a toast. */
+export type VoiceError = { title: string; description: string }
+
+export type CredentialsGetter = () => SIPConfig | null | Promise<SIPConfig | null>
+
+export interface RegistrationProviderProps {
+  children: ReactNode
+  /** Returns the SIP server and credentials, or null when none are set. */
+  getCredentials: CredentialsGetter
+  onError?: (error: VoiceError) => void
+  /** Initialize and register as soon as the provider mounts. Default true. */
+  autoConnect?: boolean
+}
 
 
-export function SIPProvider({ children }: { children: ReactNode }) {
+export function RegistrationProvider({ children, getCredentials, onError, autoConnect = true }: RegistrationProviderProps) {
+  const getCredentialsRef = useRef(getCredentials)
+  const onErrorRef = useRef(onError)
+  useEffect(() => {
+    getCredentialsRef.current = getCredentials
+    onErrorRef.current = onError
+  })
+  const notify = useCallback((title: string, description: string) => {
+    onErrorRef.current?.({ title, description })
+  }, [])
+
   const [sipStatus, setSipStatus] = useState<SIPStatus>('uninitialized')
   const [transportStatus, setTransportStatus] = useState<TransportStatus>('disconnected' )
   const [networkStatus, setNetworkStatus] = useState<NetworkStatus>(
@@ -63,14 +82,14 @@ export function SIPProvider({ children }: { children: ReactNode }) {
     }
 
     if (state.transport === 'disconnected' && networkStatus === 'online') {
-      toast.error("Connection Lost", { description: `Attempting to reconnect... (${reconnectionAttempt}/3)` })
+      notify("Connection Lost", `Attempting to reconnect... (${reconnectionAttempt}/3)`)
     }
 
     if (state.lastError) {
-      toast.error("Connection Error", { description: state.lastError.message })
+      notify("Connection Error", state.lastError.message)
     }
 
-  }, [networkStatus, reconnectionAttempt])
+  }, [networkStatus, reconnectionAttempt, notify])
 
   useEffect(() => {
     addConnectionListener(handleConnectionState)
@@ -109,20 +128,20 @@ export function SIPProvider({ children }: { children: ReactNode }) {
     setSipStatus('initializing')
     setTransportStatus('connecting')
 
-    const response = await initializeSIP()
+    const response = await initializeSIP(await getCredentialsRef.current())
     if (response.status === 'success') {
       setSipStatus('registered')
       setIsInitialized(true)
       setIsRegistered(true)
     } else {
       setSipStatus('error')
-      toast.error("SIP Initialization Failed", { description: response.message })
+      notify("SIP Initialization Failed", response.message)
     }
-  }, [])
+  }, [notify])
 
   const register = useCallback(async () => {
     if (!isInitialized) {
-      toast.error("SIP Not Initialized", { description: "SIP is not initialized. Please try again later." })
+      notify("SIP Not Initialized", "SIP is not initialized. Please try again later.")
       return
     }
 
@@ -144,13 +163,13 @@ export function SIPProvider({ children }: { children: ReactNode }) {
         // Registration already in progress, do nothing
       } else {
         setSipStatus('error')
-        toast.error("SIP Registration Failed", { description: response.message })
+        notify("SIP Registration Failed", response.message)
       }
     } catch (error) {
       setSipStatus('error')
-      toast.error("SIP Registration Failed", { description: "An error occurred while registering the user agent." })
+      notify("SIP Registration Failed", "An error occurred while registering the user agent.")
     }
-  }, [isInitialized, isRegistered, sipStatus])
+  }, [isInitialized, isRegistered, sipStatus, notify])
 
   const unregister = useCallback(async () => {
     if (!isInitialized || !isRegistered) {
@@ -163,15 +182,15 @@ export function SIPProvider({ children }: { children: ReactNode }) {
         setSipStatus('initialized')
         setIsRegistered(false)
       } else {
-        toast.error("SIP Unregistration Failed", { description: response.message })
+        notify("SIP Unregistration Failed", response.message)
       }
     } catch (error) {
-      toast.error("SIP Unregistration Failed", { description: "An error occurred while unregistering the user agent." })
+      notify("SIP Unregistration Failed", "An error occurred while unregistering the user agent.")
     }
-  }, [isInitialized, isRegistered])
+  }, [isInitialized, isRegistered, notify])
 
   return (
-    <SipProviderCtx.Provider value={{
+    <VoiceContext.Provider value={{
       sipStatus,
       transportStatus,
       networkStatus,
@@ -182,7 +201,27 @@ export function SIPProvider({ children }: { children: ReactNode }) {
       register,
       unregister,
     }}>
+      {autoConnect && <AutoConnect />}
       {children}
-    </SipProviderCtx.Provider>
+    </VoiceContext.Provider>
   )
+}
+
+/** Was SIPInitializer in apps/web: initialize once, then register. */
+function AutoConnect() {
+  const { sipStatus, isInitialized, isRegistered, initializeSIP, register } = useVoice()
+
+  useEffect(() => {
+    if (sipStatus === 'uninitialized') {
+      initializeSIP()
+    }
+  }, [sipStatus, initializeSIP])
+
+  useEffect(() => {
+    if (isInitialized && !isRegistered && sipStatus !== 'registering') {
+      register()
+    }
+  }, [isInitialized, isRegistered, sipStatus, register])
+
+  return null
 }

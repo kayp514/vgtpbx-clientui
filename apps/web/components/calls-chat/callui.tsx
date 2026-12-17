@@ -27,7 +27,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import { cn } from "@/lib/utils"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { ParticipantScreen } from "@/components/calls-chat/participant"
-import type { CallState, CallType } from "@/lib/calls-chat/type"
+import type { CallState, CallType } from "@tern-secure/voice/nextjs"
 import type { Participant, CallerInfo } from "@/app/(shell)/type"
 
 type UserInfo = CallerInfo

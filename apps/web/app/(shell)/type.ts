@@ -1,4 +1,4 @@
-import { CallState, CallType } from '@/lib/calls-chat/type'
+import type { CallState, CallType } from '@tern-secure/voice/nextjs'
 
 export type Role = 'caller' | 'callee' | 'participant';
 
