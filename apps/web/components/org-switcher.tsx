@@ -70,7 +70,7 @@ export function OrgSwitcher({ currentOrg, orgs, port }: OrgSwitcherProps) {
                   <DropdownMenuItem key={org.id} asChild>
                     {/* Another host: a full page load, not a client-side Link. */}
                     <a
-                      href={`${orgOrigin(org.portalName, port)}/`}
+                      href={`${orgOrigin(org.portalName, port)}/admin`}
                       aria-current={isCurrent ? "true" : undefined}
                     >
                       <OrgMark name={org.portalName} size="sm" />

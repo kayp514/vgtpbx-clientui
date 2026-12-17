@@ -6,7 +6,7 @@ export default async function SwitchPage() {
   const provisioningStatus = await getProvisioningStatus();
 
   if (!provisioningStatus || provisioningStatus.status !== "provisioned") {
-    redirect("/");
+    redirect("/admin");
   }
 
   // TODO: Fetch initial switch status from ESL server

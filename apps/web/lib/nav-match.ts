@@ -1,4 +1,4 @@
-import { getNavigation, type NavItem } from "@/lib/navigation";
+import { ADMIN_HOME, getNavigation, type NavItem } from "@/lib/navigation";
 
 /** Every nav item with a page (`href` set, not `comingSoon`), flattened. */
 function pageItems(items: NavItem[] = getNavigation()): NavItem[] {
@@ -12,16 +12,16 @@ const PAGES = pageItems();
 
 /**
  * The nav href that owns `pathname`: the longest page href that equals it or is
- * a parent of it, so `/siptrunks/gateways/123/edit` highlights Gateways.
- * `/` only matches itself.
+ * a parent of it, so `/admin/siptrunks/gateways/123/edit` highlights Gateways.
+ * `/admin` (Overview) only matches itself.
  */
 export function activeNavHref(pathname: string): string | null {
   let best: string | null = null;
   for (const { href } of PAGES) {
     if (!href) continue;
     const matches =
-      href === "/"
-        ? pathname === "/"
+      href === ADMIN_HOME
+        ? pathname === ADMIN_HOME
         : pathname === href || pathname.startsWith(`${href}/`);
     if (matches && (!best || href.length > best.length)) best = href;
   }
@@ -34,14 +34,14 @@ export function navLabel(href: string): string | null {
 }
 
 /**
- * Section name for a first path segment, from the section's child links:
- * `siptrunks` → "SIP Trunks".
+ * Section name for the first path segment under /admin, from the section's
+ * child links: `siptrunks` → "SIP Trunks".
  */
 export function sectionLabel(segment: string): string | null {
   for (const item of getNavigation()) {
     if (!item.submenu) continue;
     const owns = item.submenu.some(
-      (sub) => sub.href?.split("/")[1] === segment,
+      (sub) => sub.href?.split("/")[2] === segment,
     );
     if (owns) return item.name;
   }

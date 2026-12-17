@@ -12,23 +12,28 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { navLabel, sectionLabel } from "@/lib/nav-match";
+import { ADMIN_HOME } from "@/lib/navigation";
 
 // Dynamic segments that are not in the navigation.
 const SEGMENT_LABELS: Record<string, string> = { new: "New", edit: "Edit" };
 
 // Parents whose `[id]` segment has its own page, so its crumb can link.
-const DETAIL_PAGE_PARENTS = new Set(["/siptrunks/gateways"]);
+const DETAIL_PAGE_PARENTS = new Set(["/admin/siptrunks/gateways"]);
 
 type Crumb = { label: string; href: string | null };
 
 function buildCrumbs(pathname: string): Crumb[] {
-  if (pathname === "/")
-    return [{ label: navLabel("/") ?? "Overview", href: null }];
+  if (pathname === ADMIN_HOME)
+    return [{ label: navLabel(ADMIN_HOME) ?? "Overview", href: null }];
 
-  const segments = pathname.split("/").filter(Boolean);
+  // Segments below /admin; every crumb href keeps the /admin prefix.
+  const segments = pathname
+    .slice(ADMIN_HOME.length)
+    .split("/")
+    .filter(Boolean);
   return segments.map((segment, i) => {
-    const href = `/${segments.slice(0, i + 1).join("/")}`;
-    const parent = `/${segments.slice(0, i).join("/")}`;
+    const href = [ADMIN_HOME, ...segments.slice(0, i + 1)].join("/");
+    const parent = [ADMIN_HOME, ...segments.slice(0, i)].join("/");
     const page = navLabel(href);
     const label =
       (i === 0 ? sectionLabel(segment) : null) ??

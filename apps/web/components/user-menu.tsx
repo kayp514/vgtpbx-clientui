@@ -73,13 +73,13 @@ export function UserMenu({ user }: { user: ShellUser }) {
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuItem asChild>
-            <Link href="/settings/account">
+            <Link href="/admin/settings/account">
               <UserCog aria-hidden="true" />
               Account
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
-            <Link href="/settings/billing">
+            <Link href="/admin/settings/billing">
               <CreditCard aria-hidden="true" />
               Billing
             </Link>
