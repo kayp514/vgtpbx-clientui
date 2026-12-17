@@ -1,15 +1,15 @@
-# vgtpbx
+# vogat
 
 A multi-tenant cloud PBX sold as SaaS. Every customer is a separate domain on **one shared FreeSWITCH** instance, with their data in **one shared PostgreSQL database**, where every PBX row belongs to a `pbx_domains` row. Identity lives in **Firebase Identity Platform**, with **one Firebase tenant per customer**. Customers sign in once on a shared auth app and land on their own organization at `<org>.app.ternsecure.com`.
 
 The design is in the spike: [Auth redirect path, org, Prisma](https://lifesprintcare.atlassian.net/wiki/spaces/ICII/pages/16941058).
 
-> The GitHub repo is still named `vgtpbx-clientui`. Renaming it to `vgtpbx` is [VGT-43](https://lifesprintcare.atlassian.net/browse/VGT-43).
+Repository: [kayp514/vogat](https://github.com/kayp514/vogat). It was named `vgtpbx-clientui` until [VGT-43](https://lifesprintcare.atlassian.net/browse/VGT-43); GitHub redirects the old URL.
 
 ## Layout
 
 ```text
-vgtpbx/
+vogat/
 ├── apps/
 │   ├── vgtpbx-clientui/   customer app: <org>.app.ternsecure.com, FreeSWITCH config routes
 │   └── auth/              auth app: auth.app.ternsecure.com, no database access
