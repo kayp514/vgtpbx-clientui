@@ -1,29 +1,42 @@
-'use client'
+"use client"
 
-import { useState } from 'react'
-import { AppSideBar } from '@/components/calls-chat/sidebar'
-import { Header } from "@/components/calls-chat/header"
-import { ChatLayout } from '@/app/(app)/chat/chat-layout'
-import { CallLayout } from '@/app/(app)/calls/call-layout'
-import { useCallSIP } from '@/app/(app)/providers/CallSipProviderCtx'
-import { CallUI } from '@/components/calls-chat/callui'
-import { CallNotification } from '@/components/calls-chat/callnotify'
+import { createContext, useContext, useState } from "react"
+import { AppSideBar } from "@/components/calls-chat/sidebar"
+import { useCallSIP } from "@/app/(shell)/providers/CallSipProviderCtx"
+import { CallUI } from "@/components/calls-chat/callui"
+import { CallNotification } from "@/components/calls-chat/callnotify"
 import { cn } from "@/lib/utils"
-import type { UserData, Participant, CallSession, CallerInfo } from "@/app/(app)/type"
-import { initializeCallSession} from "@/app/(app)/type"
-import { Toaster } from '@/components/ui/sonner';
-import { CHAT_ENABLED } from '@/lib/flags';
-import { SIPInitializer } from "@/app/(app)/SIPInitializer";
-import { NotificationLayout } from '@/app/(app)/notifications/notification-layout'
+import type { UserData, Participant, CallSession, CallerInfo } from "@/app/(shell)/type"
+import { initializeCallSession } from "@/app/(shell)/type"
+import { Toaster } from "@/components/ui/sonner"
+import { SIPInitializer } from "@/app/(shell)/SIPInitializer"
 
-
-interface AppLayoutProps {
-  userData: UserData; 
+type ShellContextValue = {
+  startCall: (phoneNumber: string, callerInfo: CallerInfo, calleeInfo: CallerInfo) => Promise<void>
 }
 
+const ShellContext = createContext<ShellContextValue | null>(null)
 
-export function AppLayout({ userData }: AppLayoutProps) {
-  const [activeTab, setActiveTab] = useState(CHAT_ENABLED ? "chat" : "calls")
+/** Call actions of the shell, for pages under app/(shell). */
+export function useShell(): ShellContextValue {
+  const value = useContext(ShellContext)
+  if (!value) throw new Error("useShell must be used inside CallShell")
+  return value
+}
+
+interface CallShellProps {
+  userData: UserData
+  /** Decided on the server; everyone until the admin guard (VGT-93). */
+  showAdmin: boolean
+  children: React.ReactNode
+}
+
+/**
+ * Chrome shared by the calls app and /admin (VGT-114): icon rail, SIP status,
+ * call overlay and incoming-call card. It stays mounted across soft
+ * navigations, so a call survives moving between `/` and `/admin`.
+ */
+export function CallShell({ userData, showAdmin, children }: CallShellProps) {
   const [currentCallerInfo, setCurrentCallerInfo] = useState<CallerInfo | null>(null)
   const [currentCalleeInfo, setCurrentCalleeInfo] = useState<CallerInfo | null>(null)
 
@@ -153,33 +166,25 @@ export function AppLayout({ userData }: AppLayoutProps) {
   const isMaximized = callSession?.isMaximized || false
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-background">
-      <header className="fixed top-0 left-0 right-0 z-20 h-16 bg-background/95 backdrop-blur-sm supports-backdrop-filter:bg-background/80 shadow-xs">
+    <ShellContext.Provider value={{ startCall: handleCall }}>
       <SIPInitializer />
-      <Header userData={userData} />
-      </header>
-      <div className="flex mt-16 h-[calc(100vh-4rem)]">
-        <aside className="w-16 h-full bg-muted/20 shadow-xs">
-        <AppSideBar setActiveTab={setActiveTab} activeTab={activeTab} />
-        </aside>
-      <main className="flex-1 h-full overflow-hidden">
-        <div
-          className={cn(
-            "h-full transition-opacity duration-300 relative z-0",
-            isCallActive && isMaximized && "opacity-50",
-          )}
-        >
-          {CHAT_ENABLED && activeTab === "chat" && <ChatLayout />}
-          {activeTab === "calls" && <CallLayout userData={userData} onCall={handleCall} />}
-          {activeTab === "notifications" && <NotificationLayout />}
-          {/**activeTab === "console" && <ConsoleLayout />**/}
-        </div>
-        <Toaster position="top-center" />
-        </main>
+      <aside className="fixed inset-y-0 left-0 z-20 w-16 shadow-xs">
+        <AppSideBar showAdmin={showAdmin} />
+      </aside>
+      <div
+        className={cn(
+          "min-h-svh pl-16 transition-opacity duration-300 motion-reduce:transition-none",
+          isCallActive && isMaximized && "opacity-50",
+        )}
+      >
+        {children}
       </div>
+      <Toaster position="top-center" />
       {isCallActive && callSession && currentCalleeInfo && currentCallerInfo && (
-        <div className={cn(
-          "fixed transition-all duration-300 z-50",
+        <div
+          aria-live="polite"
+          className={cn(
+          "fixed z-50 transition-opacity duration-300 motion-reduce:transition-none",
           isMaximized 
             ? "inset-0 ml-[60px] mt-14"
             : "right-0 top-14 w-[300px]"
@@ -209,6 +214,6 @@ export function AppLayout({ userData }: AppLayoutProps) {
             )}
         </div>
       )}
-    </div>
+    </ShellContext.Provider>
   )
 }

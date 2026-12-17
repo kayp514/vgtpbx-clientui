@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { Bell, MessageCircle, Phone, Settings2 } from "lucide-react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Bell, MessageCircle, Phone, Settings2, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CHAT_ENABLED } from "@/lib/flags";
 import { ADMIN_HOME } from "@/lib/navigation";
+import { tabFromParam, type ShellTab } from "@/components/calls-chat/shell-tabs";
+import { Separator } from "@/components/ui/separator";
 import {
   Tooltip,
   TooltipContent,
@@ -12,73 +15,109 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-interface AppSideBarProps {
-  activeTab: string;
-  setActiveTab: (tab: string) => void;
+const itemClass =
+  "relative flex size-12 items-center justify-center rounded-xl border border-transparent bg-background/80 text-muted-foreground shadow-xs transition-all duration-200 ease-in-out hover:scale-105 hover:bg-accent hover:text-accent-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
+const activeClass = "border-primary/30 bg-primary/10 text-primary shadow-md";
+
+type RailItem = {
+  name: string;
+  href: string;
+  icon: LucideIcon;
+  isActive: boolean;
+  disabled?: boolean;
+  prefetch?: boolean;
+};
+
+function RailLink({ item }: { item: RailItem }) {
+  const Icon = item.icon;
+  const content = (
+    <>
+      {item.isActive && (
+        <span className="absolute -top-1 -right-1 size-2.5 rounded-full border-2 border-background bg-primary" />
+      )}
+      <Icon
+        aria-hidden="true"
+        className={cn("size-6 transition-all", item.isActive && "scale-110")}
+      />
+      <span className="sr-only">{item.name}</span>
+    </>
+  );
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        {item.disabled ? (
+          <span
+            role="link"
+            aria-disabled="true"
+            tabIndex={0}
+            className={cn(itemClass, "cursor-not-allowed opacity-50 hover:scale-100")}
+          >
+            {content}
+          </span>
+        ) : (
+          <Link
+            href={item.href}
+            prefetch={item.prefetch}
+            aria-current={item.isActive ? "page" : undefined}
+            className={cn(itemClass, item.isActive && activeClass)}
+          >
+            {content}
+          </Link>
+        )}
+      </TooltipTrigger>
+      <TooltipContent side="right" sideOffset={6} className="font-medium">
+        {item.disabled ? `${item.name} · Soon` : item.name}
+      </TooltipContent>
+    </Tooltip>
+  );
 }
 
-const navigation = [
-  ...(CHAT_ENABLED ? [{ name: "Chat", id: "chat", icon: MessageCircle }] : []),
-  { name: "Calls", id: "calls", icon: Phone },
-  { name: "Notifications", id: "notifications", icon: Bell },
+const tabs: { id: ShellTab; name: string; icon: LucideIcon; disabled?: boolean }[] = [
+  { id: "chat", name: "Chat", icon: MessageCircle, disabled: !CHAT_ENABLED },
+  { id: "calls", name: "Calls", icon: Phone },
+  { id: "notifications", name: "Notifications", icon: Bell },
 ];
 
-const itemClass =
-  "relative flex size-12 items-center justify-center rounded-xl border border-transparent bg-background/80 text-muted-foreground shadow-xs transition-all duration-200 ease-in-out hover:scale-105 hover:bg-accent hover:text-accent-foreground";
+/** Icon rail of the shell (VGT-114). Tabs live in the URL (`/?tab=`). */
+export function AppSideBar({ showAdmin }: { showAdmin: boolean }) {
+  const pathname = usePathname();
+  const activeTab = tabFromParam(useSearchParams().get("tab"));
+  const onAppRoot = pathname === "/";
+  const onAdmin = pathname === ADMIN_HOME || pathname.startsWith(`${ADMIN_HOME}/`);
 
-export function AppSideBar({ activeTab, setActiveTab }: AppSideBarProps) {
   return (
     <TooltipProvider>
       <nav
         aria-label="App"
-        className="flex h-full w-full flex-col items-center border-r border-border/40 bg-muted py-4"
+        className="flex h-full w-full flex-col items-center gap-4 border-r border-border/40 bg-muted py-4"
       >
-        <div className="flex flex-col items-center justify-center space-y-4">
-          {navigation.map((item) => {
-            const isActive = activeTab === item.id;
-            return (
-              <Tooltip key={item.id}>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab(item.id)}
-                    aria-current={isActive ? "page" : undefined}
-                    className={cn(
-                      itemClass,
-                      isActive && "border-primary/30 bg-primary/10 text-primary shadow-md",
-                    )}
-                  >
-                    {isActive && (
-                      <span className="absolute -top-1 -right-1 size-2.5 rounded-full border-2 border-background bg-primary" />
-                    )}
-                    <item.icon
-                      aria-hidden="true"
-                      className={cn("size-6 transition-all", isActive && "scale-110")}
-                    />
-                    <span className="sr-only">{item.name}</span>
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="right" sideOffset={6} className="font-medium">
-                  {item.name}
-                </TooltipContent>
-              </Tooltip>
-            );
-          })}
-        </div>
-        {/* Shown to everyone for now; the admin guard (VGT-93) hides it. */}
-        <div className="mt-auto">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Link href={ADMIN_HOME} className={itemClass}>
-                <Settings2 aria-hidden="true" className="size-6" />
-                <span className="sr-only">Admin</span>
-              </Link>
-            </TooltipTrigger>
-            <TooltipContent side="right" sideOffset={6} className="font-medium">
-              Admin
-            </TooltipContent>
-          </Tooltip>
-        </div>
+        {tabs.map((tab) => (
+          <RailLink
+            key={tab.id}
+            item={{
+              name: tab.name,
+              href: tab.id === "calls" ? "/" : `/?tab=${tab.id}`,
+              icon: tab.icon,
+              isActive: onAppRoot && activeTab === tab.id,
+              disabled: tab.disabled,
+            }}
+          />
+        ))}
+        {showAdmin && (
+          <>
+            <Separator className="w-8" />
+            <RailLink
+              item={{
+                name: "Admin",
+                href: ADMIN_HOME,
+                icon: Settings2,
+                isActive: onAdmin,
+                prefetch: false,
+              }}
+            />
+          </>
+        )}
       </nav>
     </TooltipProvider>
   );

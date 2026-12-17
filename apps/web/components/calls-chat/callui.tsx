@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { ParticipantScreen } from "@/components/calls-chat/participant"
 import type { CallState, CallType } from "@/lib/calls-chat/type"
-import type { Participant, CallerInfo } from "@/app/(app)/type"
+import type { Participant, CallerInfo } from "@/app/(shell)/type"
 
 type UserInfo = CallerInfo
 

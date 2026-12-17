@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
-import type { CallerInfo, UserData } from "@/app/(app)/type"
+import type { CallerInfo, UserData } from "@/app/(shell)/type"
 
 
 const dialpadKeys = [

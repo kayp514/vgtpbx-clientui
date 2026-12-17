@@ -1,6 +1,6 @@
-// Built on the server in app/(app)/layout.tsx. Plain functions, not in a
+// Built on the server in app/(shell)/layout.tsx. Plain functions, not in a
 // "use client" module, so server code can call them.
-import type { UserData } from "@/app/(app)/type";
+import type { UserData } from "@/app/(shell)/type";
 
 /** Firebase ID token claims, as TernSecure's `auth()` returns them. */
 type TokenClaims = Record<string, unknown> | null | undefined;

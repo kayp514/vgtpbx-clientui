@@ -14,7 +14,7 @@ import { SipProviderCtx,
   type SIPStatus,
   type TransportStatus,
   type NetworkStatus,
- } from '@/app/(app)/providers/SipProviderCtx'
+ } from '@/app/(shell)/providers/SipProviderCtx'
 
 
 export function SIPProvider({ children }: { children: ReactNode }) {

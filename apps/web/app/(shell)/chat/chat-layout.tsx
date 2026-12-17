@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { type User } from "@/app/(app)/type";
+import { type User } from "@/app/(shell)/type";
 import { Card, CardContent } from "@/components/ui/card";
-import { ChatSidebar } from "@/app/(app)/chat/sidebar-chat";
-import { ChatArea } from "@/app/(app)/chat/chat-area";
+import { ChatSidebar } from "@/app/(shell)/chat/sidebar-chat";
+import { ChatArea } from "@/app/(shell)/chat/chat-area";
 import { cn } from "@/lib/utils";
 
 export function ChatLayout() {

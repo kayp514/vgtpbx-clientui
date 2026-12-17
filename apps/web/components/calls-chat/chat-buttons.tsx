@@ -1,6 +1,6 @@
 import { formatDistanceToNow } from "date-fns";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import type { User } from "@/app/(app)/type";
+import type { User } from "@/app/(shell)/type";
 import type {
   UserStatus,
   ChatMessage,

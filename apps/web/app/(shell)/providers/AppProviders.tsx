@@ -1,10 +1,10 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import type { UserData } from "@/app/(app)/type";
-import { SIPProvider } from "@/app/(app)/providers/SipProvider";
-import { CallSIPProvider } from "@/app/(app)/providers/CallSipProvider";
-import { QueryProvider } from "@/app/(app)/providers/QueryProvider";
+import type { UserData } from "@/app/(shell)/type";
+import { SIPProvider } from "@/app/(shell)/providers/SipProvider";
+import { CallSIPProvider } from "@/app/(shell)/providers/CallSipProvider";
+import { QueryProvider } from "@/app/(shell)/providers/QueryProvider";
 import { SocketProvider } from "@/ternsecure-realtime/providers/SocketProvider";
 import { ChatProvider } from "@/ternsecure-realtime/providers/ChatProvider";
 import { createSocketConfig } from "@/ternsecure-realtime/utils/socketSessionConfig";
@@ -13,7 +13,7 @@ const API_KEY = process.env.TERNSECURE_REALTIME_KEY;
 
 const UserDataContext = createContext<UserData | null>(null);
 
-/** The signed-in user, from the server session. Only inside app/(app). */
+/** The signed-in user, from the server session. Only inside app/(shell). */
 export function useUserData(): UserData {
   const userData = useContext(UserDataContext);
   if (!userData) throw new Error("useUserData must be used inside AppProviders");
@@ -21,8 +21,8 @@ export function useUserData(): UserData {
 }
 
 /**
- * SIP, realtime and React Query providers for the calls and chat app only.
- * The admin group does not load them (VGT-91).
+ * SIP, realtime and React Query providers, shared by the calls app and /admin
+ * so a call survives moving between them (VGT-114).
  */
 export function AppProviders({
   userData,

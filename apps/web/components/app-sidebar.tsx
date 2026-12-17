@@ -18,7 +18,7 @@ interface AppSidebarProps {
 
 export function AppSidebar({ currentOrg, orgs, port }: AppSidebarProps) {
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="icon" className="md:left-16">
       <SidebarHeader>
         <OrgSwitcher currentOrg={currentOrg} orgs={orgs} port={port} />
       </SidebarHeader>

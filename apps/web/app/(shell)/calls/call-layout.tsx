@@ -1,5 +1,5 @@
-import { CallService } from "@/app/(app)/calls/call-service";
-import type { UserData, CallerInfo } from "@/app/(app)/type";
+import { CallService } from "@/app/(shell)/calls/call-service";
+import type { UserData, CallerInfo } from "@/app/(shell)/type";
 
 interface CallLayoutProps {
   userData: UserData;
