@@ -19,8 +19,8 @@ import { IncomingInviteRequest, IncomingRequestMessage, IncomingResponse } from 
 import { Emitter } from 'sip.js/lib/api/emitter';
 import { Transport, TransportOptions } from 'sip.js/lib/platform/web/transport';
 import { v4 as uuidv4 } from 'uuid';
-import { RegistrationState, SIPConfig, SIPResponse, SIPStatus, TransportStatus, ConnectionState, CONFIG, CallState } from '@/lib/calls-chat/type';
-import { notifyConnectionState, handleReconnection, setupNetworkMonitoring } from '@/lib/calls-chat/network';
+import { RegistrationState, SIPConfig, SIPResponse, SIPStatus, TransportStatus, ConnectionState, CallState } from './types';
+import { notifyConnectionState, handleReconnection, setupNetworkMonitoring } from './network';
 
 const RECONNECTION_ATTEMPTS = 3
 const RECONNECTION_DELAY = 4000
@@ -30,6 +30,8 @@ const MAX_REGISTRATION_RETRIES = 3;
 let reconnectionAttempt = 0
 const reconnectionTimer: NodeJS.Timeout | null = null
 let userAgent: UserAgent | null = null;
+/** Credentials and server from the last `initializeSIP(config)`. */
+let activeConfig: SIPConfig | null = null;
 const lastSuccessfulRegistration: { callId: string, contact: string } | null = null;
 let registerer: Registerer | null = null;
 let currentSession: Session | null = null;
@@ -78,7 +80,7 @@ function logSipEvent(event: string, details: unknown): void {
 
 function validateAndCorrectUri(uri: URI): URI {
   if (uri.host.endsWith('.invalid')) {
-    uri.host = CONFIG.ourDomain;
+    uri.host = activeConfig?.domain ?? activeConfig?.server ?? uri.host;
   }
   return uri;
 }
@@ -295,16 +297,17 @@ export function handleCallStateChange(callback: (state: CallState) => void) {
   callStateChangeHandler = callback;
 }
 
-export async function initializeSIP(): Promise<SIPResponse> {
+export async function initializeSIP(config: SIPConfig | null): Promise<SIPResponse> {
   if (userAgent) {
     console.log('UserAgent already initialized');
     return { status: 'warning', message: 'UserAgent already initialized' };
   }
 
-  const sipConfig = getSavedSIPConfig();
+  const sipConfig = config;
   if (!sipConfig) {
     return { status: 'error', message: 'SIP configuration not found' };
   }
+  activeConfig = sipConfig;
 
   try {
     const uri = UserAgent.makeURI(`sip:${sipConfig.username}@${sipConfig.server}`);
@@ -601,7 +604,7 @@ function attemptFallback(invitation: Invitation, handler: (invitation: Invitatio
   console.log('Attempting fallback for incoming call');
 
   const toHeader = invitation.request.to;
-  const sipConfig = getSavedSIPConfig();
+  const sipConfig = activeConfig;
 
   if (toHeader && sipConfig && sipConfig.username) {
     const toUri = toHeader.uri;
@@ -645,25 +648,6 @@ async function getViaHost(): Promise<string> {
   }
 }
 
-function getSavedSIPConfig(): SIPConfig | null {
-  const username = localStorage.getItem('sipUsername');
-  const password = localStorage.getItem('sipPassword');
-  const securityInfo = JSON.parse(localStorage.getItem('sipSecurityInfo') || '{}');
-
-  if (!username || !password || !securityInfo.server || !securityInfo.port || !securityInfo.protocol || !securityInfo.socket) {
-    return null;
-  }
-
-  return {
-    username: username.split('@')[0],
-    password,
-    server: securityInfo.server,
-    port: parseInt(securityInfo.port, 10),
-    protocol: securityInfo.protocol as 'udp' | 'tcp' | 'tls',
-    socket: securityInfo.socket,
-  };
-}
-
 export function isUserAgentRegistered(): boolean {
   return registerer?.state === RegistererState.Registered
 }
@@ -689,7 +673,7 @@ export async function registerUserAgent(): Promise<SIPResponse> {
 
   try {
     if (!registerer) {
-      const sipConfig = getSavedSIPConfig();
+      const sipConfig = activeConfig;
       const registerOptions: RegistererOptions = {
         registrar: userAgent.configuration.uri,
         logConfiguration: true,
@@ -873,7 +857,7 @@ export async function makeOutgoingCall(phoneNumber: string, onStateChange: (stat
     return { status: 'error', message: 'Already in a call' };
   }
 
-  const target = UserAgent.makeURI(`sip:${phoneNumber}@${getSavedSIPConfig()?.server}`);
+  const target = UserAgent.makeURI(`sip:${phoneNumber}@${activeConfig?.server}`);
   if (!target) {
     updateCallState('error');
     throw new Error('Failed to create target URI');
@@ -1192,6 +1176,7 @@ export function shutdownSIP(): void {
   if (userAgent) {
     userAgent.stop();
     userAgent = null;
+    activeConfig = null;
   }
   
   console.log('SIP shutdown complete');

@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useState } from "react"
 import { AppSideBar } from "@/components/calls-chat/sidebar"
-import { useCallSIP } from "@/app/(shell)/providers/CallSipProviderCtx"
+import { useCall } from "@tern-secure/voice/nextjs"
 import { CallUI } from "@/components/calls-chat/callui"
 import { CallNotification } from "@/components/calls-chat/callnotify"
 import { cn } from "@/lib/utils"
@@ -45,12 +45,12 @@ export function CallShell({ userData, showAdmin, children }: CallShellProps) {
     activeNumber, 
     callState, 
     callType, 
-    handleEndCall, 
+    hangUp: handleEndCall, 
     setIsCallActive, 
-    handleAcceptCall, 
-    handleRejectCall, 
-    handleOutgoingCall,
-  } = useCallSIP()
+    answer: handleAcceptCall, 
+    reject: handleRejectCall, 
+    makeCall: handleOutgoingCall,
+  } = useCall()
 
 
 

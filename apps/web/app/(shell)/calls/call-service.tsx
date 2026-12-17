@@ -2,7 +2,7 @@
 
 import { CallHistory } from '@/components/calls-chat/callhistory';
 import { InputNumber } from '@/components/calls-chat/inputnumber';
-import { useCallSIP } from '@/app/(shell)/providers/CallSipProviderCtx';
+import { useCall } from '@tern-secure/voice/nextjs';
 
 import type { UserData, CallerInfo } from "@/app/(shell)/type"
 
@@ -13,7 +13,7 @@ interface CallServiceProps {
 
 export function CallService({ userData, onCall }: CallServiceProps) {
   
-  const { handleOutgoingCall } = useCallSIP();
+  const { makeCall: handleOutgoingCall } = useCall();
 
 
   return (

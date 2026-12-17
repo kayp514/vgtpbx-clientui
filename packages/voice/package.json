@@ -1,0 +1,30 @@
+{
+  "name": "@tern-secure/voice",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    "./nextjs": "./src/nextjs/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "sip.js": "^0.21.2",
+    "uuid": "^13.0.0"
+  },
+  "peerDependencies": {
+    "react": "^19"
+  },
+  "devDependencies": {
+    "@types/node": "^26",
+    "@types/react": "19.2.7",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.1.1",
+    "jsdom": "^26.1.0",
+    "react": "19.2.3",
+    "typescript": "^5",
+    "vitest": "^3.2.4"
+  }
+}

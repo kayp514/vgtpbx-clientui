@@ -36,6 +36,8 @@ export type SIPConfig = {
   outboundProxy?: string;
   phoneNumber?: number;
   sipExtension?: number; 
+  /** SIP domain used to repair `.invalid` contact URIs. Defaults to `server`. */
+  domain?: string;
 }
 
 export type ConnectionState = {
@@ -66,13 +68,6 @@ export interface ListenForIncomingCallsOptions{
 export interface AliasMapping {
   [key: string]: string;
 }
-
-export const CONFIG = {
-  ourDomain: 'sips.lifesprintcare.ca',
-  fallbackIp: '172.110.70.155',
-  domain: 'sips.lifesprintcare.ca',
-  localIP: '172.110.70.155',
-};
 
 export interface UserInfo {
   username: string;

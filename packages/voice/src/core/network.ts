@@ -1,11 +1,11 @@
-import { SIPResponse, SIPStatus, TransportStatus, ConnectionState, CONFIG} from '@/lib/calls-chat/type';
+import { SIPResponse, SIPStatus, TransportStatus, ConnectionState } from './types';
 import {
     UserAgent,
     Registerer,
     RegistererState,
   } from 'sip.js';
 
-import { registerUserAgent } from '@/lib/calls-chat/call';
+import { registerUserAgent } from './call';
 
 let transportListeners: ((status: TransportStatus) => void)[] = []
 let connectionListeners: ((state: ConnectionState) => void)[] = []

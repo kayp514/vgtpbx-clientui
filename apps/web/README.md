@@ -31,10 +31,10 @@ Current state, still to change:
 | Path | What is there |
 | --- | --- |
 | `app/` | App Router root. |
-| `app/(shell)/` | Shared shell (VGT-114): the layout requires the org and holds the SIP, realtime, chat and React Query providers, the icon rail, the call overlay and the incoming-call card (`components/calls-chat/call-shell.tsx`). They stay mounted across soft navigations, so a call survives moving between `/` and `/admin`. |
+| `app/(shell)/` | Shared shell (VGT-114): the layout requires the org and holds the voice (`@tern-secure/voice`), realtime, chat and React Query providers, the icon rail, the call overlay and the incoming-call card (`components/calls-chat/call-shell.tsx`). They stay mounted across soft navigations, so a call survives moving between `/` and `/admin`. |
 | `app/(shell)/page.tsx` | Calls and chat app at the org root (VGT-91, from dev-vogat-v1). Chat is hidden unless `NEXT_PUBLIC_FEATURE_CHAT=true`. Calls use the manual SIP settings dialog for now (VGT-104). |
 | `app/(shell)/admin/` | Customer admin under `/admin` (VGT-90): overview (`/admin`), dialplan, SIP trunks, users, settings, switch. The layout renders the admin sidebar and header next to the icon rail. |
-| `components/calls-chat/`, `lib/calls-chat/`, `ternsecure-realtime/` | Components, SIP helpers and the realtime client used by `app/(shell)`. |
+| `components/calls-chat/`, `lib/calls-chat/`, `ternsecure-realtime/` | Components, the saved SIP settings getter and the realtime client used by `app/(shell)`. SIP itself is in `packages/voice` (VGT-116). |
 | `app/onboarding/` | Creates a new organization for a signed-in user with no `pbx_users` row, then sends them to `https://<portalName>.<root domain>/`. A user who already has one is sent to their org's host. |
 | `app/api/v1/` | Route handlers: FreeSWITCH config (`xmlhandler`, `httpapihandler`) and the domains, users and invites APIs. |
 | `app/actions.ts` | Server actions. |

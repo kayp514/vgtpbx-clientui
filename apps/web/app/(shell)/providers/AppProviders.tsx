@@ -2,14 +2,19 @@
 
 import { createContext, useContext } from "react";
 import type { UserData } from "@/app/(shell)/type";
-import { SIPProvider } from "@/app/(shell)/providers/SipProvider";
-import { CallSIPProvider } from "@/app/(shell)/providers/CallSipProvider";
+import { toast } from "sonner";
+import { VoiceProvider, type VoiceError } from "@tern-secure/voice/nextjs";
+import { readSavedSipConfig } from "@/lib/calls-chat/sip-credentials";
 import { QueryProvider } from "@/app/(shell)/providers/QueryProvider";
 import { SocketProvider } from "@/ternsecure-realtime/providers/SocketProvider";
 import { ChatProvider } from "@/ternsecure-realtime/providers/ChatProvider";
 import { createSocketConfig } from "@/ternsecure-realtime/utils/socketSessionConfig";
 
 const API_KEY = process.env.TERNSECURE_REALTIME_KEY;
+
+function showVoiceError({ title, description }: VoiceError) {
+  toast.error(title, { description });
+}
 
 const UserDataContext = createContext<UserData | null>(null);
 
@@ -38,15 +43,13 @@ export function AppProviders({
 
   return (
     <UserDataContext.Provider value={userData}>
-      <SIPProvider>
-        <CallSIPProvider>
+      <VoiceProvider getCredentials={readSavedSipConfig} onError={showVoiceError}>
           <SocketProvider config={socketConfig}>
             <ChatProvider clientMetaData={userData}>
               <QueryProvider>{children}</QueryProvider>
             </ChatProvider>
           </SocketProvider>
-        </CallSIPProvider>
-      </SIPProvider>
+      </VoiceProvider>
     </UserDataContext.Provider>
   );
 }

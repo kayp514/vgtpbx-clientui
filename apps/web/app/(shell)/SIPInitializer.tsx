@@ -1,35 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useSIP } from "@/app/(shell)/providers/SipProviderCtx";
+import { useState } from "react";
+import { useVoice } from "@tern-secure/voice/nextjs";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export function SIPInitializer() {
-  const {
-    sipStatus,
-    transportStatus,
-    networkStatus,
-    isInitialized,
-    isRegistered,
-    initializeSIP,
-    register,
-  } = useSIP();
+  const { sipStatus } = useVoice();
   const [showAlert, setShowAlert] = useState(true);
-
-  useEffect(() => {
-    if (sipStatus === "uninitialized") {
-      initializeSIP();
-    }
-  }, [sipStatus, initializeSIP]);
-
-  useEffect(() => {
-    if (isInitialized && !isRegistered && sipStatus !== "registering") {
-      register();
-    }
-  }, [isInitialized, isRegistered, sipStatus, register]);
 
   if (sipStatus === "registered" || !showAlert) {
     return null;
