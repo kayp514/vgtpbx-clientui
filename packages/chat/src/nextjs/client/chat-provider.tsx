@@ -2,8 +2,8 @@
 
 import { useState, useCallback, useRef, useMemo, useEffect } from "react";
 import { useRealtimeClient } from "@tern-secure/realtime/nextjs";
-import { ChatCtx } from "@/lib/chat/chat-context";
-import { SubscriptionManager } from "@/lib/chat/subscription-manager";
+import { ChatCtx } from "./chat-context";
+import { SubscriptionManager } from "../../core/subscription-manager";
 import type {
   ChatMessage,
   ChatError,
@@ -12,7 +12,7 @@ import type {
   Contact,
   MessageStatus,
   ConversationData,
-} from "@/lib/chat/types";
+} from "../../core/types";
 
 interface ChatProviderProps {
   children: React.ReactNode;
@@ -51,7 +51,7 @@ export function ChatProvider({
     registerEventHandler,
     onRecovered,
   } = useRealtimeClient();
-  // Chat subscriptions live here until @tern-secure/chat (VGT-122).
+  // Status, message and presence subscriptions over the realtime connection.
   const subscriptionManager = useMemo(
     () => (socket ? new SubscriptionManager(socket, registerEventHandler) : null),
     [socket, registerEventHandler]

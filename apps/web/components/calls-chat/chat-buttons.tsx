@@ -4,9 +4,9 @@ import type { User } from "@/app/(shell)/type";
 import type {
   UserStatus,
   ChatMessage,
-} from "@/lib/chat/types";
+} from "@tern-secure/chat/nextjs";
 import { usePresence } from "@tern-secure/realtime/nextjs";
-import { useChat } from "@/lib/chat/chat-context";
+import { useChat } from "@tern-secure/chat/nextjs";
 import { Button } from "@/components/ui/button";
 import {
   Users,

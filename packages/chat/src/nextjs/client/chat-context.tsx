@@ -9,7 +9,7 @@ import type {
   ClientMetaData,
   ConversationData,
   Contact,
-} from "@/lib/chat/types";
+} from "../../core/types";
 
 export interface ChatCtxState {
   selectedUser: ClientMetaData | null;
