@@ -41,6 +41,18 @@ variable "ternsecure_github_token_version" {
   default = 1
 }
 
+variable "ternsecure_realtime_token" {
+  type        = string
+  sensitive   = true
+  ephemeral   = true
+  description = "Fine-grained GitHub token for TernSecure/realtime-server only (contents and pull requests read/write)."
+}
+
+variable "ternsecure_realtime_token_version" {
+  type    = number
+  default = 1
+}
+
 provider "anthropic" {
   organization_id = var.organization_id
 }
@@ -90,6 +102,18 @@ locals {
       configs = [
         for t in local.atlassian_read_tools : { name = t, enabled = true, permission_policy = "always_allow" }
       ]
+    }
+  }
+
+  # Read tickets and comment on them. Comments are the only Jira write.
+  atlassian_comment_toolset = {
+    mcp_toolset = {
+      mcp_server_name = "atlassian"
+      default_config  = { enabled = false }
+      configs = concat(
+        [for t in local.atlassian_read_tools : { name = t, enabled = true, permission_policy = "always_allow" }],
+        [{ name = "addOrEditJiraIssueComment", enabled = true, permission_policy = "always_allow" }],
+      )
     }
   }
 }
@@ -146,6 +170,25 @@ resource "anthropic_beta_vault_credential" "ternsecure_github" {
   }
 }
 
+# Vault credentials are per session and every agent in a session shares the
+# container, so any agent can use this one. The token's own scope
+# (TernSecure/realtime-server only, no admin, secrets or workflows) is the boundary.
+resource "anthropic_beta_vault_credential" "ternsecure_realtime" {
+  vault_id     = anthropic_beta_vault.vgt.id
+  display_name = "ternsecure-realtime-token"
+  auth = {
+    environment_variable = {
+      secret_name             = "TERNSECURE_REALTIME_TOKEN"
+      secret_value_wo         = var.ternsecure_realtime_token
+      secret_value_wo_version = var.ternsecure_realtime_token_version
+      networking = {
+        limited = { allowed_hosts = ["api.github.com"] }
+      }
+      injection_location = { header = true }
+    }
+  }
+}
+
 # The Atlassian MCP credential is added to the vault by hand for now: it needs an
 # OAuth access/refresh token pair, which Terraform can't obtain. See README.
 
@@ -160,9 +203,22 @@ resource "anthropic_beta_agent" "auth" {
   system      = file("${path.module}/prompts/auth.md")
 }
 
+# No GitHub MCP: its credential belongs to kayp514 and can't reach TernSecure
+# repos. PRs go through the GitHub REST API with TERNSECURE_REALTIME_TOKEN.
+resource "anthropic_beta_agent" "realtime_server" {
+  name                = "ternsecure-realtime-server"
+  description         = "Owns changes to TernSecure/realtime-server, the chat and realtime service"
+  model               = { id = var.model_id }
+  deletion_protection = false # spike
+
+  mcp_servers = [{ url = { name = "atlassian", url = local.atlassian_mcp_url } }]
+  tools       = [local.agent_toolset, local.atlassian_comment_toolset]
+  system      = file("${path.module}/prompts/realtime-server.md")
+}
+
 resource "anthropic_beta_agent" "vgt" {
   name                = "vgt-coordinator"
-  description         = "Works in vgtpbx, delegates auth package changes"
+  description         = "Works in vgtpbx, delegates auth package and realtime-server changes"
   model               = { id = var.model_id }
   deletion_protection = false # spike
 
@@ -175,7 +231,8 @@ resource "anthropic_beta_agent" "vgt" {
         enabled = {
           inline_agents = "disabled"
           predefined_agents = [
-            { agent = { id = anthropic_beta_agent.auth.id, version = anthropic_beta_agent.auth.version } }
+            { agent = { id = anthropic_beta_agent.auth.id, version = anthropic_beta_agent.auth.version } },
+            { agent = { id = anthropic_beta_agent.realtime_server.id, version = anthropic_beta_agent.realtime_server.version } },
           ]
         }
       }
@@ -192,6 +249,10 @@ output "vgt_agent_id" {
 
 output "auth_agent_id" {
   value = anthropic_beta_agent.auth.id
+}
+
+output "realtime_server_agent_id" {
+  value = anthropic_beta_agent.realtime_server.id
 }
 
 output "environment_id" {

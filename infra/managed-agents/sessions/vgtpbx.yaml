@@ -1,4 +1,5 @@
-# Session template: VGT coordinator with vgtpbx and the TernSecure auth repo mounted.
+# Session template: VGT coordinator with vgtpbx, the TernSecure auth repo and
+# TernSecure/realtime-server mounted.
 # ${...} values are filled in by envsubst at run time. Never write real values here.
 #
 #   cd infra/managed-agents
@@ -7,7 +8,8 @@
 #   export VAULT_ID=$(terraform output -raw vault_id)
 #   export GITHUB_REPO_TOKEN=github_pat_...      # owner: kayp514 (vgtpbx)
 #   export TERNSECURE_REPO_TOKEN=github_pat_...  # owner: TernSecure org (auth)
-#   SID=$(envsubst '$AGENT_ID $ENV_ID $VAULT_ID $GITHUB_REPO_TOKEN $TERNSECURE_REPO_TOKEN' < sessions/vgtpbx.yaml \
+#   export REALTIME_REPO_TOKEN=github_pat_...    # owner: TernSecure org (realtime-server only)
+#   SID=$(envsubst '$AGENT_ID $ENV_ID $VAULT_ID $GITHUB_REPO_TOKEN $TERNSECURE_REPO_TOKEN $REALTIME_REPO_TOKEN' < sessions/vgtpbx.yaml \
 #         | ant beta:sessions create --transform id -r)
 #   ant beta:sessions connect "$SID"
 
@@ -31,3 +33,8 @@ resources:
     url: https://github.com/TernSecure/auth
     mount_path: /workspace/ternsecure
     authorization_token: ${TERNSECURE_REPO_TOKEN}
+
+  - type: github_repository
+    url: https://github.com/TernSecure/realtime-server
+    mount_path: /workspace/realtime-server
+    authorization_token: ${REALTIME_REPO_TOKEN}
