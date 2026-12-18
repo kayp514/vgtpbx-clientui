@@ -8,8 +8,8 @@ import { MessageSquare, Loader2 } from "lucide-react";
 import type {
   ChatMessage,
   MessageStatus,
-} from "@/ternsecure-realtime/utils/socket";
-import { useChat } from "@/ternsecure-realtime/ctx/ChatCtx";
+} from "@/lib/chat/types";
+import { useChat } from "@/lib/chat/chat-context";
 import type { User } from "@/lib/calls-chat/user";
 import {
   ClockIcon,

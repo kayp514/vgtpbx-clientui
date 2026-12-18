@@ -1,5 +1,5 @@
 import type { Socket } from 'socket.io-client';
-import type { ChatMessage, MessageStatus, PresenceUpdate } from '@/ternsecure-realtime/utils/socket';
+import type { ChatMessage, MessageStatus, PresenceUpdate } from '@/lib/chat/types';
 
 export type EventHandler = (data: any) => void;
 

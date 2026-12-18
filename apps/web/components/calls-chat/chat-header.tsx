@@ -15,7 +15,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import type { User } from "@/app/(shell)/type";
-import { usePresence } from "@/ternsecure-realtime/hooks/usePresence";
+import { usePresence } from "@tern-secure/realtime/nextjs";
 
 interface ChatHeaderProps {
   selectedUser: User | null;

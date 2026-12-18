@@ -35,6 +35,7 @@
     "@tanstack/react-table": "^8.21.3",
     "@tern-secure/backend": "1.2.0-canary.v20261206204143",
     "@tern-secure/nextjs": "5.2.0-canary.v20261206204143",
+    "@tern-secure/realtime": "workspace:*",
     "@tern-secure/voice": "workspace:*",
     "@vogat/db": "workspace:*",
     "class-variance-authority": "^0.7.1",
@@ -51,8 +52,6 @@
     "sonner": "^2.0.3",
     "tailwind-merge": "^3.2.0",
     "tw-animate-css": "^1.2.5",
-    "tweetnacl": "^1.0.3",
-    "tweetnacl-util": "^0.15.1",
     "uuid": "^13.0.0",
     "xmlbuilder2": "^4.0.3",
     "zod": "^3.24.2"

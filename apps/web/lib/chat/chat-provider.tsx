@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useCallback, useRef } from "react";
-import { useWebSkt } from "@/ternsecure-realtime/ctx/SocketWebSktCtx";
-import { ChatCtx } from "@/ternsecure-realtime/ctx/ChatCtx";
+import { useState, useCallback, useRef, useMemo, useEffect } from "react";
+import { useRealtimeClient } from "@tern-secure/realtime/nextjs";
+import { ChatCtx } from "@/lib/chat/chat-context";
+import { SubscriptionManager } from "@/lib/chat/subscription-manager";
 import type {
   ChatMessage,
   ChatError,
@@ -11,7 +12,7 @@ import type {
   Contact,
   MessageStatus,
   ConversationData,
-} from "@/ternsecure-realtime/utils/socket";
+} from "@/lib/chat/types";
 
 interface ChatProviderProps {
   children: React.ReactNode;
@@ -48,8 +49,17 @@ export function ChatProvider({
     isConnected,
     clientId,
     registerEventHandler,
-    subscriptionManager,
-  } = useWebSkt();
+    onRecovered,
+  } = useRealtimeClient();
+  // Chat subscriptions live here until @tern-secure/chat (VGT-122).
+  const subscriptionManager = useMemo(
+    () => (socket ? new SubscriptionManager(socket, registerEventHandler) : null),
+    [socket, registerEventHandler]
+  );
+  useEffect(
+    () => onRecovered(() => void subscriptionManager?.handleRecovery()),
+    [onRecovered, subscriptionManager]
+  );
   const [selectedUser, setSelectedUser] = useState<ClientMetaData | null>(null);
   const [localUserData, setLocalUserData] = useState<
     Record<string, ClientMetaData>

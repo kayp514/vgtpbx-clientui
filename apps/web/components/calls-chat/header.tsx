@@ -36,11 +36,11 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "next-themes";
 import { type UserData } from "@/app/(shell)/type";
-import { usePresence } from "@/ternsecure-realtime/hooks/usePresence";
+import { usePresence } from "@tern-secure/realtime/nextjs";
 import type {
   PresenceUpdate,
   UserStatus,
-} from "@/ternsecure-realtime/utils/socket";
+} from "@/lib/chat/types";
 import { useAuth } from "@tern-secure/nextjs";
 import { clearNextSessionCookie } from "@/app/actions";
 import { authHandlerOptions } from "@/lib/auth";

@@ -1,0 +1,32 @@
+{
+  "name": "@tern-secure/realtime",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    "./nextjs": "./src/nextjs/index.ts",
+    "./nextjs/server": "./src/nextjs/server/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "socket.io-client": "^4.8.4",
+    "tweetnacl": "^1.0.3",
+    "tweetnacl-util": "^0.15.1"
+  },
+  "peerDependencies": {
+    "react": "^19"
+  },
+  "devDependencies": {
+    "@types/node": "^26",
+    "@types/react": "19.2.7",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.1.1",
+    "jsdom": "^26.1.0",
+    "react": "19.2.3",
+    "typescript": "^5",
+    "vitest": "^3.2.4"
+  }
+}
