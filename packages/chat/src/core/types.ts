@@ -1,6 +1,7 @@
 /**
- * Chat protocol types for the current one-to-one chat events. They move to
- * @tern-secure/chat in VGT-122. Presence types come from @tern-secure/realtime.
+ * Chat protocol types for the current one-to-one chat events (`chat:*`).
+ * They follow the new server schema once VGT-120 lands.
+ * Presence types come from @tern-secure/realtime.
  */
 import type { Presence, PresenceUpdate, UserStatus } from "@tern-secure/realtime/nextjs";
 

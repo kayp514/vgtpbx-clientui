@@ -1,7 +1,8 @@
-import type { Socket } from 'socket.io-client';
-import type { ChatMessage, MessageStatus, PresenceUpdate } from '@/lib/chat/types';
+import type { RealtimeClient, EventHandler } from '@tern-secure/realtime/nextjs';
+import type { ChatMessage, MessageStatus, PresenceUpdate } from './types';
 
-export type EventHandler = (data: any) => void;
+/** The realtime connection's socket.io socket. */
+type Socket = NonNullable<RealtimeClient['socket']>;
 
 export class SubscriptionManager {
   private socket: Socket | null;

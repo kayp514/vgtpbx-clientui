@@ -7,8 +7,8 @@ import { VoiceProvider, type VoiceError } from "@tern-secure/voice/nextjs";
 import { readSavedSipConfig } from "@/lib/calls-chat/sip-credentials";
 import { QueryProvider } from "@/app/(shell)/providers/QueryProvider";
 import { RealtimeProvider } from "@tern-secure/realtime/nextjs";
-import { ChatProvider } from "@/lib/chat/chat-provider";
-import { showRealtimeEvent } from "@/lib/chat/realtime-events";
+import { ChatProvider } from "@tern-secure/chat/nextjs";
+import { showRealtimeEvent } from "@/lib/realtime-events";
 import { ConnectionProgress } from "@/components/calls-chat/connection-status";
 import { Toaster } from "@/components/ui/sonner";
 
